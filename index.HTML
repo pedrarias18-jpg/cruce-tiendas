@@ -1,320 +1,1459 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Control Operativo Qolqas - Cruce Automático</title>
-  <!-- Tailwind CSS para diseño moderno -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS (xlsx) para leer y exportar Excel localmente en el navegador -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
-</head>
-<body class="bg-slate-50 text-slate-800 min-h-screen p-6">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Control Operativo Qolqas — Cruce Automático Click & Collect</title>
+  <!-- SheetJS (xlsx) para lectura y exportación 100% local en el navegador -->
+  <script src="about:invalid#zPythonSafez"></script>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --brand: #1d4ed8;
+      --brand-hover: #1e40af;
+      --brand-soft: #eff6ff;
+      --brand-border: #bfdbfe;
+      --success: #059669;
+      --success-hover: #047857;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
 
-  <div class="max-w-5xl mx-auto bg-white shadow-lg rounded-2xl p-8 border border-slate-200">
-    <!-- Encabezado -->
-    <div class="flex items-center justify-between border-b pb-4 mb-6">
-      <div>
-        <h1 class="text-2xl font-bold text-slate-900">📦 Automatización de Cruce: Qolqas, TMS & Recibo</h1>
-        <p class="text-sm text-slate-500 mt-1">
-          🔒 <strong>Procesamiento 100% Local:</strong> Tus archivos se procesan dentro de tu laptop y no se suben a ningún servidor externo.
-        </p>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background-color: var(--bg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Shell Layout */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: var(--space-4) var(--space-6);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--brand);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .app-subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .pill-local {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .pill-mode {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid var(--brand-border);
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-6);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .section-desc {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* File Upload Grid */
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .upload-box {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface-alt);
+      padding: var(--space-4);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .upload-box:hover,
+    .upload-box:focus-within {
+      border-color: var(--brand);
+      background: #f8fbff;
+    }
+
+    .upload-box.has-file {
+      border-style: solid;
+      border-color: var(--success);
+      background: #f4fdf9;
+    }
+
+    .upload-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .step-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: var(--ink-secondary);
+    }
+
+    .upload-hint {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .file-input {
+      width: 100%;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .file-input::file-selector-button {
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      margin-right: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .file-input::file-selector-button:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .file-meta {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .file-meta.loaded {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    /* Rules Manager */
+    .rules-panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+
+    .rules-summary {
+      padding: var(--space-4) var(--space-5);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      user-select: none;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink);
+      list-style: none;
+    }
+
+    .rules-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .rules-summary:hover {
+      background: #f1f5f9;
+    }
+
+    .rules-summary-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .rules-body {
+      border-top: 1px solid var(--border);
+      padding: var(--space-5);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .rules-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: var(--space-3);
+      align-items: end;
+      background: var(--surface-alt);
+      padding: var(--space-4);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 820px) {
+      .rules-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .text-input {
+      font-family: var(--font);
+      font-size: 13px;
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      width: 100%;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--space-3);
+    }
+
+    .rule-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+
+    .rule-item.fixed {
+      background: #f8fafc;
+      border-left: 3px solid var(--brand);
+    }
+
+    .rule-item.custom {
+      background: #ffffff;
+      border-left: 3px solid var(--success);
+    }
+
+    .rule-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .rule-store {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rule-criteria {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tag-fixed {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .tag-saved {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .btn-icon-remove {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .btn-icon-remove:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    /* Buttons & Action Bar */
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .btn {
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background: var(--success-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink-secondary);
+      border-color: var(--border-strong);
+      font-size: 13px;
+      padding: 9px 14px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    /* Banner Feedback */
+    .status-banner {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-banner.show {
+      display: inline-flex;
+    }
+
+    .status-banner.info {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid var(--brand-border);
+    }
+
+    .status-banner.success {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .status-banner.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    /* Tables */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+
+    .table-scroll {
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    thead th {
+      background: var(--surface-alt);
+      color: var(--ink-secondary);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .row-total td {
+      background: #f1f5f9;
+      font-weight: 700;
+      border-top: 2px solid var(--border-strong);
+    }
+
+    .num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Status Badges inside Tables */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-ready {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .badge-incomplete {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border: 1px solid var(--warning-border);
+    }
+
+    .badge-alert {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: var(--space-8) var(--space-4);
+      color: var(--muted);
+    }
+
+    .empty-state-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin: 0 0 4px;
+    }
+
+    .empty-state-sub {
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .card-alert {
+      border-color: var(--warning-border);
+      background: #fffdf9;
+    }
+  </style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-icon">Q</div>
+        <div>
+          <h1 class="app-title">Control Operativo Qolqas — Despacho Click &amp; Collect</h1>
+          <p class="app-subtitle">Cruce automatizado de Dashboard, Reportes TMS y Ubicaciones de Recibo</p>
+        </div>
       </div>
-      <span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-3 py-1 rounded-full">Click & Collect</span>
+      <div class="header-badges">
+        <span class="pill pill-local">🔒 Procesamiento 100% Local en Laptop</span>
+        <span class="pill pill-mode">Click &amp; Collect</span>
+      </div>
     </div>
+  </header>
 
-    <!-- Sección de Carga de Archivos -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-      <!-- 1. Dashboard -->
-      <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 bg-slate-50 hover:border-blue-500 transition">
-        <label class="block text-sm font-semibold text-slate-700 mb-2">1️⃣ Archivo Dashboard (Qolqas)</label>
-        <input type="file" id="fileDashboard" accept=".xlsx,.xls,.csv" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
-        <p class="text-xs text-slate-400 mt-2">Selecciona 1 archivo (.xlsx o .csv)</p>
+  <!-- Main Content -->
+  <main class="container">
+
+    <!-- Step 1: Carga de Archivos y Reglas -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">1. Carga de Archivos Operativos</h2>
+          <p class="section-desc">Selecciona tus archivos Excel (<code>.xlsx</code>, <code>.xls</code>) o <code>.csv</code>. Ningún archivo sale de tu equipo.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="cargarDemostracion()">
+          🧪 Probar con datos de ejemplo (Demo)
+        </button>
       </div>
 
-      <!-- 2. TMS (Múltiples) -->
-      <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 bg-slate-50 hover:border-blue-500 transition">
-        <label class="block text-sm font-semibold text-slate-700 mb-2">2️⃣ Reporte(s) by TMS</label>
-        <input type="file" id="filesTMS" accept=".xlsx,.xls,.csv" multiple class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer">
-        <p class="text-xs text-slate-400 mt-2">Puedes seleccionar 1 o varios archivos</p>
-      </div>
+      <div class="upload-grid">
+        <!-- 1. Dashboard -->
+        <div class="upload-box" id="boxDashboard">
+          <div>
+            <div class="upload-label">
+              <span>Archivo Dashboard (Qolqas)</span>
+              <span class="step-tag">Paso 1</span>
+            </div>
+            <p class="upload-hint">Base principal con los códigos de rastreo e ítems en piso.</p>
+          </div>
+          <input type="file" id="fileDashboard" accept=".xlsx,.xls,.csv" class="file-input" onchange="actualizarEstadoArchivo('fileDashboard', 'boxDashboard', 'metaDashboard', false)">
+          <div class="file-meta" id="metaDashboard">Sin archivo seleccionado</div>
+        </div>
 
-      <!-- 3. Reporte-recibo -->
-      <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 bg-slate-50 hover:border-blue-500 transition">
-        <label class="block text-sm font-semibold text-slate-700 mb-2">3️⃣ Reporte-recibo (Ubicaciones)</label>
-        <input type="file" id="fileRecibo" accept=".xlsx,.xls,.csv" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-600 file:text-white hover:file:bg-teal-700 cursor-pointer">
-        <p class="text-xs text-slate-400 mt-2">Contiene columna codigoRolContainer</p>
-      </div>
-    </div>
+        <!-- 2. Reporte TMS -->
+        <div class="upload-box" id="boxTMS">
+          <div>
+            <div class="upload-label">
+              <span>Reporte(s) by TMS</span>
+              <span class="step-tag">Paso 2</span>
+            </div>
+            <p class="upload-hint">Extrae Forma de entrega, Estado TMS, Seller y Distrito (permite 1 o varios).</p>
+          </div>
+          <input type="file" id="filesTMS" accept=".xlsx,.xls,.csv" multiple class="file-input" onchange="actualizarEstadoArchivo('filesTMS', 'boxTMS', 'metaTMS', true)">
+          <div class="file-meta" id="metaTMS">Sin archivos seleccionados</div>
+        </div>
 
-    <!-- Panel editable de Reglas Seller | Distrito -->
-    <details class="mb-6 bg-slate-100 rounded-xl p-4 border border-slate-200">
-      <summary class="font-semibold text-sm cursor-pointer text-slate-700">
-        ⚙️ Configurar / Añadir Reglas de Tiendas (Seller | Distrito = Tienda)
-      </summary>
-      <p class="text-xs text-slate-500 mt-2 mb-2">
-        Formato por línea: <code>SELLER | DISTRITO = TIENDA</code> (Sin tildes y en mayúsculas). Puedes agregar nuevas líneas aquí mismo antes de procesar:
-      </p>
-      <textarea id="rulesInput" rows="5" class="w-full p-3 text-xs font-mono border rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">INTERCORP | VILLA EL SALVADOR = OESCHLE
-INTERCORP | PUNTA NEGRA = PLAZA VEA
-INTERCORP | SAN MARTIN DE PORRES = PROMART</textarea>
-    </details>
-
-    <!-- Botones de Acción -->
-    <div class="flex flex-wrap items-center gap-4 mb-6">
-      <button id="btnProcess" onclick="procesarArchivos()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-6 rounded-xl shadow transition">
-        ⚙️ Procesar y Cruzar Información
-      </button>
-      <button id="btnDownload" onclick="descargarExcel()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-6 rounded-xl shadow transition">
-        📥 Descargar Excel Consolidado (Resumen + Detalle)
-      </button>
-      <span id="statusMsg" class="text-sm text-slate-600 font-medium"></span>
-    </div>
-
-    <!-- Resultados en Pantalla -->
-    <div id="resultsSection" class="hidden space-y-6 border-t pt-6">
-      <div>
-        <h2 class="text-lg font-bold text-slate-800 mb-3">📋 Resumen Operativo por Tienda (Rastreos Únicos)</h2>
-        <div class="overflow-x-auto">
-          <table id="tableResumen" class="min-w-full text-sm text-left border rounded-lg overflow-hidden"></table>
+        <!-- 3. Reporte-recibo -->
+        <div class="upload-box" id="boxRecibo">
+          <div>
+            <div class="upload-label">
+              <span>Reporte-recibo (Ubicaciones)</span>
+              <span class="step-tag">Paso 3</span>
+            </div>
+            <p class="upload-hint">Contiene la columna <code>codigoRolContainer</code> para validar ubicación.</p>
+          </div>
+          <input type="file" id="fileRecibo" accept=".xlsx,.xls,.csv" class="file-input" onchange="actualizarEstadoArchivo('fileRecibo', 'boxRecibo', 'metaRecibo', false)">
+          <div class="file-meta" id="metaRecibo">Sin archivo seleccionado</div>
         </div>
       </div>
 
-      <div>
-        <h2 class="text-lg font-bold text-slate-800 mb-3">👀 Vista Previa del Detalle (Primeros 15 registros)</h2>
-        <div class="overflow-x-auto max-h-80 border rounded-lg">
-          <table id="tableDetalle" class="min-w-full text-xs text-left"></table>
-        </div>
+      <!-- Gestor Amigable de Reglas de Tiendas -->
+      <div style="margin-top: var(--space-5);">
+        <details class="rules-panel" id="rulesDetails">
+          <summary class="rules-summary">
+            <div class="rules-summary-left">
+              <span>⚙️ Gestor de Reglas de Asignación de Tiendas (Seller + Distrito)</span>
+              <span class="pill pill-mode" id="rulesCountBadge">3 reglas activas</span>
+            </div>
+            <span style="font-size: 12px; color: var(--brand);">Ver / Añadir tiendas ▾</span>
+          </summary>
+          <div class="rules-body">
+            <p style="margin: 0; font-size: 13px; color: var(--muted);">
+              Las <strong>3 reglas principales</strong> vienen fijas por defecto. Si necesitas añadir una nueva tienda, ingrésala una sola vez aquí abajo y quedará guardada automáticamente en el navegador de tu laptop.
+            </p>
+
+            <!-- Formulario para agregar nueva regla -->
+            <div class="rules-form">
+              <div class="field-group">
+                <label class="field-label" for="inputSeller">Nombre Seller (en TMS)</label>
+                <input type="text" id="inputSeller" class="text-input" placeholder="Ej. INTERCORP o FALABELLA">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="inputDistrito">Distrito Cliente (en TMS)</label>
+                <input type="text" id="inputDistrito" class="text-input" placeholder="Ej. SANTIAGO DE SURCO">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="inputTienda">Tienda a Asignar</label>
+                <input type="text" id="inputTienda" class="text-input" placeholder="Ej. VIVANDA">
+              </div>
+              <button type="button" class="btn btn-primary" onclick="agregarReglaPersonalizada()">
+                + Guardar Tienda
+              </button>
+            </div>
+
+            <!-- Lista visual de reglas activas -->
+            <div class="rules-grid" id="rulesContainer"></div>
+          </div>
+        </details>
       </div>
+
+      <!-- Barra de Acciones -->
+      <div class="actions-bar" style="margin-top: var(--space-5);">
+        <div class="btn-group">
+          <button type="button" class="btn btn-primary" onclick="procesarArchivos()">
+            ⚙️ Procesar y Cruzar Información
+          </button>
+          <button type="button" id="btnDownload" class="btn btn-success hidden" onclick="descargarExcel()">
+            📥 Descargar Excel Consolidado
+          </button>
+        </div>
+        <div id="statusBanner" class="status-banner"></div>
+      </div>
+    </section>
+
+    <!-- Estado inicial antes de procesar -->
+    <section id="initialEmptyState" class="card">
+      <div class="empty-state">
+        <p class="empty-state-title">Listo para procesar tus archivos de turno</p>
+        <p class="empty-state-sub">Sube los 3 archivos arriba y presiona <strong>"Procesar y Cruzar Información"</strong>, o haz clic en <strong>"Probar con datos de ejemplo (Demo)"</strong> para ver el bosquejo interactivo.</p>
+      </div>
+    </section>
+
+    <!-- Contenedor de Resultados -->
+    <div id="resultsContainer" class="hidden" style="display: flex; flex-direction: column; gap: var(--space-6);">
+
+      <!-- 1. Cuadro Resumen Operativo por Tienda (Sin fila OTRO) -->
+      <section class="card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">📋 Resumen Operativo por Tienda (Rastreos Únicos)</h2>
+            <p class="section-desc">Contabiliza códigos de rastreo únicos asignados a tus tiendas configuradas (excluye registros "OTRO" y duplicados por SKU).</p>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table id="tableResumen"></table>
+        </div>
+      </section>
+
+      <!-- 2. Vista Previa de Pedidos Pendientes (Solo Incomplete y sin columnas innecesarias) -->
+      <section class="card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">
+              <span>⏳ Vista Previa: Pedidos Pendientes de Ubicación (<code>Incomplete</code>)</span>
+              <span class="status-badge badge-incomplete" id="badgeIncompleteCount">0 pendientes</span>
+            </h2>
+            <p class="section-desc">Muestra únicamente los registros filtrados que aún no tienen ubicación en <code>codigoRolContainer</code> (columnas operativas limpias).</p>
+          </div>
+        </div>
+        <div class="table-wrapper table-scroll">
+          <table id="tableIncomplete"></table>
+        </div>
+      </section>
+
+      <!-- 3. Validación Final: Ubicados Click & Collect fuera de los estados permitidos -->
+      <section class="card card-alert">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">
+              <span>⚠️ Validación de Revisión: Ubicados con Estado Distinto</span>
+              <span class="status-badge badge-alert" id="badgeRevisionCount">0 en revisión</span>
+            </h2>
+            <p class="section-desc">
+              Registros del Dashboard que <strong>sí tienen ubicación</strong> en <code>Reporte-recibo</code> y son <strong>Click &amp; Collect</strong>, pero su <code>ESTADO_TMS</code> <strong>no está</strong> en <em>Reingreso</em>, <em>En bodega Crossdock</em> ni <em>Reenvío a cliente</em>.
+            </p>
+          </div>
+        </div>
+        <div class="table-wrapper table-scroll">
+          <table id="tableRevision"></table>
+        </div>
+      </section>
+
     </div>
-  </div>
+  </main>
 
-<script>
-let globalResumen = [];
-let globalDetalle = [];
+  <script>
+    // =========================================================================
+    // 1. REGLAS FIJAS POR DEFECTO Y PERSISTENCIA LOCAL DE NUEVAS TIENDAS
+    // =========================================================================
+    const REGLAS_FIJAS = [
+      { seller: "INTERCORP", distrito: "VILLA EL SALVADOR", tienda: "OESCHLE", fixed: true },
+      { seller: "INTERCORP", distrito: "PUNTA NEGRA", tienda: "PLAZA VEA", fixed: true },
+      { seller: "INTERCORP", distrito: "SAN MARTIN DE PORRES", tienda: "PROMART", fixed: true }
+    ];
 
-// Función para normalizar textos (Mayúsculas, sin tildes, sin espacios dobles)
-function limpiarTexto(val) {
-  if (val === null || val === undefined) return "";
-  return String(val)
-    .trim()
-    .toUpperCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/\s+/g, " ");
-}
+    const STORAGE_KEY_REGLAS = "qolqas_custom_store_rules_v1";
+    let reglasPersonalizadas = [];
 
-// Leer un archivo Excel/CSV y convertirlo a JSON
-function leerArchivo(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
+    // Columnas que se eliminan de la vista previa de pendientes según requerimiento
+    const COLUMNAS_EXCLUIDAS_VISTA = new Set([
+      "fechasiniestro",
+      "fechafalloentrega",
+      "largo",
+      "ancho",
+      "alto",
+      "prov",
+      "dpto",
+      "direccion actual"
+    ]);
+
+    // Variables globales para exportación a Excel
+    let globalResumen = [];
+    let globalDetalleExport = [];
+    let globalIncompleteVista = [];
+    let globalRevisionUbicados = [];
+
+    // Normalizar textos: mayúsculas, sin tildes, sin espacios repetidos
+    function limpiarTexto(val) {
+      if (val === null || val === undefined) return "";
+      return String(val)
+        .trim()
+        .toUpperCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ");
+    }
+
+    function cargarReglasGuardadas() {
       try {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, { type: 'array' });
-        const firstSheet = workbook.SheetNames[0];
-        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet], { defval: "" });
-        resolve(rows);
+        const raw = localStorage.getItem(STORAGE_KEY_REGLAS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            reglasPersonalizadas = parsed;
+          }
+        }
+      } catch (e) {
+        reglasPersonalizadas = [];
+      }
+      renderizarReglasUI();
+    }
+
+    function guardarReglasEnStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_REGLAS, JSON.stringify(reglasPersonalizadas));
+      } catch (e) {
+        // Ignorar en caso de restricción de iframe sandboxed
+      }
+    }
+
+    function obtenerTodasLasReglas() {
+      return [...REGLAS_FIJAS, ...reglasPersonalizadas];
+    }
+
+    function construirMapaReglas() {
+      const mapa = {};
+      obtenerTodasLasReglas().forEach(r => {
+        const key = `${limpiarTexto(r.seller)} | ${limpiarTexto(r.distrito)}`;
+        mapa[key] = limpiarTexto(r.tienda);
+      });
+      return mapa;
+    }
+
+    function renderizarReglasUI() {
+      const container = document.getElementById("rulesContainer");
+      const badge = document.getElementById("rulesCountBadge");
+      const todas = obtenerTodasLasReglas();
+
+      badge.textContent = `${todas.length} tiendas configuradas`;
+
+      container.innerHTML = todas.map((r, idx) => {
+        const isFixed = Boolean(r.fixed);
+        const customIdx = idx - REGLAS_FIJAS.length;
+        return `
+          <div class="rule-item ${isFixed ? 'fixed' : 'custom'}">
+            <div class="rule-info">
+              <div class="rule-store">
+                <span>🏪 ${r.tienda}</span>
+                ${isFixed
+                  ? '<span class="tag-fixed">Fija</span>'
+                  : '<span class="tag-saved">Guardada</span>'}
+              </div>
+              <div class="rule-criteria" title="Seller: ${r.seller} | Distrito: ${r.distrito}">
+                Seller: <strong>${r.seller}</strong> • Distrito: <strong>${r.distrito}</strong>
+              </div>
+            </div>
+            ${!isFixed
+              ? `<button type="button" class="btn-icon-remove" onclick="eliminarReglaPersonalizada(${customIdx})" title="Eliminar regla">Eliminar</button>`
+              : ''}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function agregarReglaPersonalizada() {
+      const sellerInput = document.getElementById("inputSeller");
+      const distritoInput = document.getElementById("inputDistrito");
+      const tiendaInput = document.getElementById("inputTienda");
+
+      const seller = limpiarTexto(sellerInput.value);
+      const distrito = limpiarTexto(distritoInput.value);
+      const tienda = limpiarTexto(tiendaInput.value);
+
+      if (!seller || !distrito || !tienda) {
+        mostrarBanner("Completa Nombre Seller, Distrito Cliente y Tienda para guardar la regla.", "error");
+        return;
+      }
+
+      // Verificar si ya existe la combinación y actualizarla, o agregar nueva
+      const existenteIdx = reglasPersonalizadas.findIndex(
+        r => limpiarTexto(r.seller) === seller && limpiarTexto(r.distrito) === distrito
+      );
+
+      if (existenteIdx >= 0) {
+        reglasPersonalizadas[existenteIdx].tienda = tienda;
+      } else {
+        reglasPersonalizadas.push({ seller, distrito, tienda, fixed: false });
+      }
+
+      guardarReglasEnStorage();
+      renderizarReglasUI();
+
+      sellerInput.value = "";
+      distritoInput.value = "";
+      tiendaInput.value = "";
+      mostrarBanner(`Regla guardada: ${seller} + ${distrito} → ${tienda}`, "success");
+    }
+
+    function eliminarReglaPersonalizada(customIndex) {
+      if (customIndex >= 0 && customIndex < reglasPersonalizadas.length) {
+        reglasPersonalizadas.splice(customIndex, 1);
+        guardarReglasEnStorage();
+        renderizarReglasUI();
+      }
+    }
+
+    // =========================================================================
+    // 2. UTILIDADES DE INTERFAZ Y LECTURA DE ARCHIVOS
+    // =========================================================================
+    function actualizarEstadoArchivo(inputId, boxId, metaId, isMultiple) {
+      const input = document.getElementById(inputId);
+      const box = document.getElementById(boxId);
+      const meta = document.getElementById(metaId);
+
+      if (input.files && input.files.length > 0) {
+        box.classList.add("has-file");
+        meta.classList.add("loaded");
+        if (isMultiple) {
+          meta.textContent = `✓ ${input.files.length} archivo(s) cargado(s)`;
+        } else {
+          meta.textContent = `✓ ${input.files[0].name}`;
+        }
+      } else {
+        box.classList.remove("has-file");
+        meta.classList.remove("loaded");
+        meta.textContent = isMultiple ? "Sin archivos seleccionados" : "Sin archivo seleccionado";
+      }
+    }
+
+    function mostrarBanner(mensaje, tipo) {
+      const banner = document.getElementById("statusBanner");
+      banner.textContent = mensaje;
+      banner.className = `status-banner show ${tipo}`;
+    }
+
+    function leerArchivoExcelOCsv(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: "array" });
+            const firstSheet = workbook.SheetNames[0];
+            const rows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet], { defval: "" });
+            resolve(rows);
+          } catch (err) {
+            reject(err);
+          }
+        };
+        reader.onerror = reject;
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    function encontrarColumna(filaEjemplo, nombreBuscado) {
+      const objetivo = nombreBuscado.toLowerCase().trim();
+      return Object.keys(filaEjemplo || {}).find(k => k.toLowerCase().trim().includes(objetivo));
+    }
+
+    // Filtra las columnas no deseadas para las vistas previas en pantalla
+    function limpiarColumnasVistaPrevia(rowObj) {
+      const resultado = {};
+      Object.keys(rowObj).forEach(col => {
+        const colNorm = col.trim().toLowerCase();
+        if (!COLUMNAS_EXCLUIDAS_VISTA.has(colNorm) && !col.startsWith("_")) {
+          resultado[col] = rowObj[col];
+        }
+      });
+      return resultado;
+    }
+
+    // =========================================================================
+    // 3. MOTOR DE CRUCE, FILTRADO Y VALIDACIONES OPERATIVAS
+    // =========================================================================
+    async function procesarArchivos() {
+      const fileDash = document.getElementById("fileDashboard").files[0];
+      const filesTMS = document.getElementById("filesTMS").files;
+      const fileRecibo = document.getElementById("fileRecibo").files[0];
+
+      if (!fileDash || filesTMS.length === 0 || !fileRecibo) {
+        mostrarBanner("⚠️ Selecciona los 3 archivos (Dashboard, al menos 1 TMS y Reporte-recibo) antes de procesar.", "error");
+        return;
+      }
+
+      mostrarBanner("⏳ Cruzando bases y validando ubicaciones localmente...", "info");
+
+      try {
+        const dataDashboard = await leerArchivoExcelOCsv(fileDash);
+        const dataRecibo = await leerArchivoExcelOCsv(fileRecibo);
+
+        let dataTMS = [];
+        for (let i = 0; i < filesTMS.length; i++) {
+          const temp = await leerArchivoExcelOCsv(filesTMS[i]);
+          dataTMS = dataTMS.concat(temp);
+        }
+
+        ejecutarLogicaDeNegocio(dataDashboard, dataTMS, dataRecibo, false);
       } catch (err) {
-        reject(err);
+        console.error(err);
+        mostrarBanner("❌ Error al leer los archivos. Verifica que sean archivos Excel (.xlsx) o .csv válidos.", "error");
       }
-    };
-    reader.onerror = reject;
-    reader.readAsArrayBuffer(file);
-  });
-}
+    }
 
-// Buscar nombre de columna ignorando mayúsculas/minúsculas
-function encontrarColumna(filaEjemplo, nombreBuscado) {
-  const objetivo = nombreBuscado.toLowerCase().trim();
-  return Object.keys(filaEjemplo || {}).find(k => k.toLowerCase().trim().includes(objetivo));
-}
-
-async function procesarArchivos() {
-  const fileDash = document.getElementById('fileDashboard').files[0];
-  const filesTMS = document.getElementById('filesTMS').files;
-  const fileRecibo = document.getElementById('fileRecibo').files[0];
-  const statusMsg = document.getElementById('statusMsg');
-
-  if (!fileDash || filesTMS.length === 0 || !fileRecibo) {
-    alert("⚠️ Por favor selecciona el archivo Dashboard, al menos 1 archivo TMS y el Reporte-recibo.");
-    return;
-  }
-
-  statusMsg.textContent = "⏳ Procesando archivos localmente en tu navegador...";
-  document.getElementById('btnDownload').classList.add('hidden');
-
-  try {
-    // 1. Leer reglas configuradas en el cuadro de texto
-    const mapaReglas = {};
-    const lineasReglas = document.getElementById('rulesInput').value.split('\n');
-    lineasReglas.forEach(linea => {
-      if (linea.includes('=')) {
-        const [llave, tienda] = linea.split('=');
-        const partes = llave.split('|');
-        if (partes.length === 2) {
-          const claveLimpia = `${limpiarTexto(partes[0])} | ${limpiarTexto(partes[1])}`;
-          mapaReglas[claveLimpia] = limpiarTexto(tienda);
-        }
+    function ejecutarLogicaDeNegocio(dataDashboard, dataTMS, dataRecibo, esDemo) {
+      if (!dataDashboard || dataDashboard.length === 0) {
+        mostrarBanner("⚠️ El archivo Dashboard está vacío.", "error");
+        return;
       }
-    });
 
-    // 2. Leer todos los archivos
-    const dataDashboard = await leerArchivo(fileDash);
-    const dataRecibo = await leerArchivo(fileRecibo);
+      const mapaReglas = construirMapaReglas();
 
-    let dataTMS = [];
-    for (let i = 0; i < filesTMS.length; i++) {
-      const temp = await leerArchivo(filesTMS[i]);
-      dataTMS = dataTMS.concat(temp);
-    }
+      // 1. Indexar TMS por RASTREO
+      const mapaTMS = new Map();
+      if (dataTMS.length > 0) {
+        const colRastreoTMS = encontrarColumna(dataTMS[0], "rastreo") || "RASTREO";
+        const colForma = encontrarColumna(dataTMS[0], "forma_entrega") || "FORMA_ENTREGA";
+        const colEstado = encontrarColumna(dataTMS[0], "estado_tms") || "ESTADO_TMS";
+        const colSeller = encontrarColumna(dataTMS[0], "nombre_seller") || "NOMBRE_SELLER";
+        const colDistrito = encontrarColumna(dataTMS[0], "distrito_cliente") || "DISTRITO_CLIENTE";
 
-    // 3. Crear diccionario TMS indexado por RASTREO
-    const mapaTMS = new Map();
-    if (dataTMS.length > 0) {
-      const colRastreoTMS = encontrarColumna(dataTMS[0], 'rastreo');
-      const colForma = encontrarColumna(dataTMS[0], 'forma_entrega');
-      const colEstado = encontrarColumna(dataTMS[0], 'estado_tms');
-      const colSeller = encontrarColumna(dataTMS[0], 'nombre_seller');
-      const colDistrito = encontrarColumna(dataTMS[0], 'distrito_cliente');
+        dataTMS.forEach(row => {
+          const key = String(row[colRastreoTMS] || "").trim().toUpperCase();
+          if (key && !mapaTMS.has(key)) {
+            mapaTMS.set(key, {
+              FORMA_ENTREGA: row[colForma] || "",
+              ESTADO_TMS: row[colEstado] || "",
+              NOMBRE_SELLER: row[colSeller] || "",
+              DISTRITO_CLIENTE: row[colDistrito] || ""
+            });
+          }
+        });
+      }
 
-      dataTMS.forEach(row => {
-        const key = String(row[colRastreoTMS] || "").trim().toUpperCase();
-        if (key && !mapaTMS.has(key)) {
-          mapaTMS.set(key, {
-            FORMA_ENTREGA: row[colForma] || "",
-            ESTADO_TMS: row[colEstado] || "",
-            NOMBRE_SELLER: row[colSeller] || "",
-            DISTRITO_CLIENTE: row[colDistrito] || ""
-          });
-        }
-      });
-    }
+      // 2. Indexar Reporte-recibo por RASTREO -> codigoRolContainer
+      const mapaRecibo = new Map();
+      if (dataRecibo.length > 0) {
+        const colRastreoRec = encontrarColumna(dataRecibo[0], "rastreo") || "Rastreo";
+        const colRol = encontrarColumna(dataRecibo[0], "codigorolcontainer") || "codigoRolContainer";
 
-    // 4. Crear diccionario Recibo indexado por RASTREO
-    const mapaRecibo = new Map();
-    if (dataRecibo.length > 0) {
-      const colRastreoRec = encontrarColumna(dataRecibo[0], 'rastreo');
-      const colRol = encontrarColumna(dataRecibo[0], 'codigorolcontainer');
+        dataRecibo.forEach(row => {
+          const key = String(row[colRastreoRec] || "").trim().toUpperCase();
+          if (key && !mapaRecibo.has(key)) {
+            mapaRecibo.set(key, row[colRol] || "");
+          }
+        });
+      }
 
-      dataRecibo.forEach(row => {
-        const key = String(row[colRastreoRec] || "").trim().toUpperCase();
-        if (key && !mapaRecibo.has(key)) {
-          mapaRecibo.set(key, row[colRol] || "");
-        }
-      });
-    }
+      // 3. Recorrer Dashboard para:
+      //    A) Flujo Principal Click & Collect en los 3 estados permitidos
+      //    B) Validación de Revisión: Con ubicación + Click & Collect + FUERA de los 3 estados permitidos
+      const colRastreoDash = encontrarColumna(dataDashboard[0], "rastreo") || "Rastreo";
+      const estadosPermitidos = new Set(["REINGRESO", "REENVIO A CLIENTE", "EN BODEGA CROSSDOCK"]);
 
-    // 5. Cruzar Dashboard + TMS + Recibo y Filtrar
-    const colRastreoDash = encontrarColumna(dataDashboard[0], 'rastreo');
-    const estadosValidos = new Set(['REINGRESO', 'REENVIO A CLIENTE', 'EN BODEGA CROSSDOCK']);
+      const filtradosPrincipales = [];
+      const revisionUbicadosFueraEstado = [];
 
-    const filtrados = [];
+      dataDashboard.forEach(row => {
+        const rastreoKey = String(row[colRastreoDash] || "").trim().toUpperCase();
+        if (!rastreoKey) return;
 
-    dataDashboard.forEach(row => {
-      const rastreoKey = String(row[colRastreoDash] || "").trim().toUpperCase();
-      const infoTMS = mapaTMS.get(rastreoKey) || {};
-      const ubicacionRol = mapaRecibo.get(rastreoKey) || "";
+        const infoTMS = mapaTMS.get(rastreoKey) || {};
+        const ubicacionRol = mapaRecibo.get(rastreoKey) || "";
 
-      const formaClean = limpiarTexto(infoTMS.FORMA_ENTREGA);
-      const estadoClean = limpiarTexto(infoTMS.ESTADO_TMS);
+        const formaClean = limpiarTexto(infoTMS.FORMA_ENTREGA);
+        const estadoClean = limpiarTexto(infoTMS.ESTADO_TMS);
 
-      if (formaClean === 'CLICK & COLLECT' && estadosValidos.has(estadoClean)) {
+        // Normalizar "CLICK & COLLECT" o "CLICK&COLLECT"
+        const esClickAndCollect = formaClean.replace(/\s+/g, "") === "CLICK&COLLECT";
+
+        const tieneUbicacion =
+          String(ubicacionRol).trim() !== "" &&
+          String(ubicacionRol).trim().toUpperCase() !== "NAN" &&
+          String(ubicacionRol).trim().toUpperCase() !== "NULL";
+
         const sellerClean = limpiarTexto(infoTMS.NOMBRE_SELLER);
         const distritoClean = limpiarTexto(infoTMS.DISTRITO_CLIENTE);
         const llaveSellerDistrito = `${sellerClean} | ${distritoClean}`;
+        const tiendaAsignada = mapaReglas[llaveSellerDistrito] || "OTRO";
 
-        const tiendaAsignada = mapaReglas[llaveSellerDistrito] || 'OTRO';
-        const tieneUbicacion = String(ubicacionRol).trim() !== "" && String(ubicacionRol).trim().toUpperCase() !== "NAN";
-        const statusDespacho = tieneUbicacion ? 'Ready-to-dispach' : 'Incomplete';
+        if (esClickAndCollect && estadosPermitidos.has(estadoClean)) {
+          // Cumple filtro principal
+          const statusDespacho = tieneUbicacion ? "Ready-to-dispatch" : "Incomplete";
 
-        filtrados.push({
-          ...row,
-          FORMA_ENTREGA: infoTMS.FORMA_ENTREGA,
-          ESTADO_TMS: infoTMS.ESTADO_TMS,
-          NOMBRE_SELLER: infoTMS.NOMBRE_SELLER,
-          DISTRITO_CLIENTE: infoTMS.DISTRITO_CLIENTE,
-          codigoRolContainer: ubicacionRol,
-          Tienda: tiendaAsignada,
-          Status_Despacho: statusDespacho,
-          _rastreoKey: rastreoKey
-        });
-      }
-    });
-
-    // 6. Construir Resumen Operativo por Rastreos Únicos
-    const vistos = new Set();
-    const conteoPorTienda = {};
-
-    filtrados.forEach(item => {
-      if (!vistos.has(item._rastreoKey)) {
-        vistos.add(item._rastreoKey);
-        const t = item.Tienda;
-        if (!conteoPorTienda[t]) {
-          conteoPorTienda[t] = { Tienda: t, 'Ready-to-dispach': 0, 'Incomplete': 0, 'TOTAL GENERAL': 0 };
+          filtradosPrincipales.push({
+            ...row,
+            FORMA_ENTREGA: infoTMS.FORMA_ENTREGA,
+            ESTADO_TMS: infoTMS.ESTADO_TMS,
+            NOMBRE_SELLER: infoTMS.NOMBRE_SELLER,
+            DISTRITO_CLIENTE: infoTMS.DISTRITO_CLIENTE,
+            codigoRolContainer: ubicacionRol,
+            Tienda: tiendaAsignada,
+            Status_Despacho: statusDespacho,
+            _rastreoKey: rastreoKey
+          });
+        } else if (tieneUbicacion && esClickAndCollect && !estadosPermitidos.has(estadoClean)) {
+          // Validación solicitada: tiene ubicación en Reporte-recibo, es Click & Collect,
+          // pero NO está en ("Reingreso", "En bodega Crossdock", "Reenvío a cliente")
+          revisionUbicadosFueraEstado.push(limpiarColumnasVistaPrevia({
+            ...row,
+            FORMA_ENTREGA: infoTMS.FORMA_ENTREGA,
+            ESTADO_TMS: infoTMS.ESTADO_TMS || "SIN ESTADO EN TMS",
+            NOMBRE_SELLER: infoTMS.NOMBRE_SELLER,
+            DISTRITO_CLIENTE: infoTMS.DISTRITO_CLIENTE,
+            codigoRolContainer: ubicacionRol,
+            Tienda_Referencia: tiendaAsignada,
+            Observacion: "Ubicado en contenedor con estado TMS distinto"
+          }));
         }
-        conteoPorTienda[t][item.Status_Despacho]++;
-        conteoPorTienda[t]['TOTAL GENERAL']++;
+      });
+
+      // 4. Construir Cuadro Resumen Operativo por Rastreos Únicos (EXCLUYENDO "OTRO")
+      const vistosResumen = new Set();
+      const conteoPorTienda = {};
+
+      filtradosPrincipales.forEach(item => {
+        // Excluir "OTRO" del Resumen Operativo según indicación
+        if (item.Tienda === "OTRO") return;
+
+        if (!vistosResumen.has(item._rastreoKey)) {
+          vistosResumen.add(item._rastreoKey);
+          const t = item.Tienda;
+          if (!conteoPorTienda[t]) {
+            conteoPorTienda[t] = {
+              Tienda: t,
+              "Ready-to-dispatch": 0,
+              "Incomplete": 0,
+              "TOTAL GENERAL": 0
+            };
+          }
+          conteoPorTienda[t][item.Status_Despacho]++;
+          conteoPorTienda[t]["TOTAL GENERAL"]++;
+        }
+      });
+
+      const resumenArray = Object.values(conteoPorTienda).sort((a, b) => b["TOTAL GENERAL"] - a["TOTAL GENERAL"]);
+      let totalReady = 0;
+      let totalInc = 0;
+      let totalGen = 0;
+
+      resumenArray.forEach(r => {
+        totalReady += r["Ready-to-dispatch"];
+        totalInc += r["Incomplete"];
+        totalGen += r["TOTAL GENERAL"];
+        r["% Listo"] = r["TOTAL GENERAL"] > 0
+          ? ((r["Ready-to-dispatch"] / r["TOTAL GENERAL"]) * 100).toFixed(1) + "%"
+          : "0.0%";
+      });
+
+      resumenArray.push({
+        Tienda: "TOTAL GENERAL",
+        "Ready-to-dispatch": totalReady,
+        "Incomplete": totalInc,
+        "TOTAL GENERAL": totalGen,
+        "% Listo": totalGen > 0 ? ((totalReady / totalGen) * 100).toFixed(1) + "%" : "0.0%"
+      });
+
+      // 5. Preparar Vista Previa de Pendientes (SOLO "Incomplete" y sin las 8 columnas descartadas)
+      const soloIncomplete = filtradosPrincipales
+        .filter(item => item.Status_Despacho === "Incomplete")
+        .map(item => limpiarColumnasVistaPrevia(item));
+
+      // Guardar para descarga Excel
+      globalResumen = resumenArray;
+      globalDetalleExport = filtradosPrincipales.map(item => limpiarColumnasVistaPrevia(item));
+      globalIncompleteVista = soloIncomplete;
+      globalRevisionUbicados = revisionUbicadosFueraEstado;
+
+      // 6. Renderizar resultados en pantalla
+      document.getElementById("initialEmptyState").classList.add("hidden");
+      document.getElementById("resultsContainer").classList.remove("hidden");
+      document.getElementById("btnDownload").classList.remove("hidden");
+
+      document.getElementById("badgeIncompleteCount").textContent = `${soloIncomplete.length} ítem(s) en Incomplete`;
+      document.getElementById("badgeRevisionCount").textContent = `${revisionUbicadosFueraEstado.length} caso(s) para revisión`;
+
+      renderizarTablaResumen("tableResumen", globalResumen);
+      renderizarTablaGenerica("tableIncomplete", globalIncompleteVista, "🎉 ¡Excelente! No hay pedidos pendientes (Incomplete). Todos cuentan con ubicación.");
+      renderizarTablaGenerica("tableRevision", globalRevisionUbicados, "✅ Sin observaciones: No se encontraron paquetes Click & Collect con ubicación fuera de los estados permitidos.");
+
+      const origenTexto = esDemo ? "Datos de demostración cargados" : "Proceso completado con éxito";
+      mostrarBanner(`✅ ${origenTexto}: ${totalGen} rastreos únicos en tiendas (${soloIncomplete.length} pendientes de ubicación).`, "success");
+    }
+
+    // =========================================================================
+    // 4. RENDERIZADO DE TABLAS EN PANTALLA Y EXPORTACIÓN EXCEL
+    // =========================================================================
+    function renderizarTablaResumen(tableId, data) {
+      const table = document.getElementById(tableId);
+      if (!data || data.length === 0) {
+        table.innerHTML = `<tbody><tr><td class="empty-state">No se encontraron registros para las tiendas configuradas.</td></tr></tbody>`;
+        return;
       }
-    });
 
-    const resumenArray = Object.values(conteoPorTienda).sort((a, b) => b['TOTAL GENERAL'] - a['TOTAL GENERAL']);
-    let totalReady = 0, totalInc = 0, totalGen = 0;
+      const headers = ["Tienda", "Ready-to-dispatch", "Incomplete", "TOTAL GENERAL", "% Listo"];
+      const thead = `
+        <thead>
+          <tr>
+            <th>Tienda</th>
+            <th class="num-col">Ready-to-dispatch</th>
+            <th class="num-col">Incomplete</th>
+            <th class="num-col">TOTAL GENERAL</th>
+            <th class="num-col">% Listo</th>
+          </tr>
+        </thead>
+      `;
 
-    resumenArray.forEach(r => {
-      totalReady += r['Ready-to-dispach'];
-      totalInc += r['Incomplete'];
-      totalGen += r['TOTAL GENERAL'];
-      r['% Listo'] = r['TOTAL GENERAL'] > 0 ? ((r['Ready-to-dispach'] / r['TOTAL GENERAL']) * 100).toFixed(1) + '%' : '0.0%';
-    });
+      const tbody = `
+        <tbody>
+          ${data.map(row => {
+            const isTotal = row.Tienda === "TOTAL GENERAL";
+            return `
+              <tr class="${isTotal ? 'row-total' : ''}">
+                <td><strong>${row.Tienda}</strong></td>
+                <td class="num-col"><span class="status-badge badge-ready">${row["Ready-to-dispatch"]}</span></td>
+                <td class="num-col"><span class="status-badge badge-incomplete">${row["Incomplete"]}</span></td>
+                <td class="num-col">${row["TOTAL GENERAL"]}</td>
+                <td class="num-col"><strong>${row["% Listo"]}</strong></td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      `;
 
-    resumenArray.push({
-      Tienda: 'TOTAL GENERAL',
-      'Ready-to-dispach': totalReady,
-      'Incomplete': totalInc,
-      'TOTAL GENERAL': totalGen,
-      '% Listo': totalGen > 0 ? ((totalReady / totalGen) * 100).toFixed(1) + '%' : '0.0%'
-    });
+      table.innerHTML = thead + tbody;
+    }
 
-    // Limpiar llave auxiliar antes de exportar
-    globalDetalle = filtrados.map(({ _rastreoKey, ...rest }) => rest);
-    globalResumen = resumenArray;
+    function renderizarTablaGenerica(tableId, data, emptyMessage) {
+      const table = document.getElementById(tableId);
+      if (!data || data.length === 0) {
+        table.innerHTML = `<tbody><tr><td style="padding: 28px; text-align: center; color: var(--muted);">${emptyMessage}</td></tr></tbody>`;
+        return;
+      }
 
-    // Mostrar en la interfaz
-    renderizarTabla('tableResumen', globalResumen);
-    renderizarTabla('tableDetalle', globalDetalle.slice(0, 15));
+      const headers = Object.keys(data[0]);
+      const thead = `
+        <thead>
+          <tr>
+            ${headers.map(h => `<th>${h}</th>`).join("")}
+          </tr>
+        </thead>
+      `;
 
-    document.getElementById('resultsSection').classList.remove('hidden');
-    document.getElementById('btnDownload').classList.remove('hidden');
-    statusMsg.textContent = `✅ ¡Listo! ${totalGen} rastreos únicos encontrados (${globalDetalle.length} líneas en total).`;
+      const tbody = `
+        <tbody>
+          ${data.map(row => `
+            <tr>
+              ${headers.map(h => {
+                const val = row[h] ?? "";
+                if (h === "Status_Despacho") {
+                  const badgeClass = val === "Ready-to-dispatch" ? "badge-ready" : "badge-incomplete";
+                  return `<td><span class="status-badge ${badgeClass}">${val}</span></td>`;
+                }
+                if (h === "Observacion") {
+                  return `<td><span class="status-badge badge-alert">${val}</span></td>`;
+                }
+                return `<td>${val}</td>`;
+              }).join("")}
+            </tr>
+          `).join("")}
+        </tbody>
+      `;
 
-  } catch (error) {
-    console.error(error);
-    statusMsg.textContent = "❌ Ocurrió un error al procesar los archivos. Verifica que las columnas sean las correctas.";
-  }
-}
+      table.innerHTML = thead + tbody;
+    }
 
-function renderizarTabla(tableId, data) {
-  const table = document.getElementById(tableId);
-  table.innerHTML = "";
-  if (!data || data.length === 0) return;
+    function descargarExcel() {
+      if (typeof XLSX === "undefined") {
+        mostrarBanner("❌ La librería Excel aún no ha terminado de cargar.", "error");
+        return;
+      }
 
-  const headers = Object.keys(data[0]);
-  const thead = `<thead class="bg-slate-200 text-slate-700 font-semibold"><tr>${headers.map(h => `<th class="px-3 py-2 border-b">${h}</th>`).join('')}</tr></thead>`;
-  const tbody = `<tbody class="divide-y">${data.map(row => `<tr class="hover:bg-slate-50">${headers.map(h => `<td class="px-3 py-2 whitespace-nowrap">${row[h] ?? ''}</td>`).join('')}</tr>`).join('')}</tbody>`;
-  table.innerHTML = thead + tbody;
-}
+      const wb = XLSX.utils.book_new();
 
-function descargarExcel() {
-  const wb = XLSX.utils.book_new();
-  const wsResumen = XLSX.utils.json_to_sheet(globalResumen);
-  const wsDetalle = XLSX.utils.json_to_sheet(globalDetalle);
+      const wsResumen = XLSX.utils.json_to_sheet(globalResumen);
+      XLSX.utils.book_append_sheet(wb, wsResumen, "Resumen_Operativo");
 
-  XLSX.utils.book_append_sheet(wb, wsResumen, "Resumen_Operativo");
-  XLSX.utils.book_append_sheet(wb, wsDetalle, "Detalle");
+      const wsDetalle = XLSX.utils.json_to_sheet(globalDetalleExport);
+      XLSX.utils.book_append_sheet(wb, wsDetalle, "Detalle");
 
-  XLSX.writeFile(wb, "control_despacho_consolidado.xlsx");
-}
-</script>
+      if (globalRevisionUbicados && globalRevisionUbicados.length > 0) {
+        const wsRevision = XLSX.utils.json_to_sheet(globalRevisionUbicados);
+        XLSX.utils.book_append_sheet(wb, wsRevision, "Revision_Ubicados");
+      }
+
+      XLSX.writeFile(wb, "control_despacho_consolidado.xlsx");
+    }
+
+    // =========================================================================
+    // 5. DATOS REALES DE DEMOSTRACIÓN BASADOS EN EL LOTE DEL USUARIO
+    // =========================================================================
+    function cargarDemostracion() {
+      const demoDashboard = [
+        { Flujo: "OPL", Oficina: "Hub Crossdock", Rastreo: "167506494340301", sku_codigo: "1771860189289", sku_descripcion: "Chaleco De Peso 20 Kg Regulable Para Crossfit Y Gym", "Estado Actual": "Reenvío a cliente", "Direccion Actual": "Ca, Villa Del Mar S/N", Dpto: "LIMA", Prov: "LIMA", Alto: 15, Ancho: 45, Largo: 55, FechaEnBodegaCrossdock: "10/11/26 08:03:11", FechaFalloEntrega: "2026-11-11", PromesaEntrega: "11/11/26 12:00:00", FechaSiniestro: "", "Fecha Actual": "13/11/26" },
+        { Flujo: "OPL", Oficina: "Hub Crossdock", Rastreo: "167438493248801", sku_codigo: "1786801665647", sku_descripcion: "Par de Discos de 3 Kg", "Estado Actual": "Reenvío a cliente", "Direccion Actual": "Ca, Villa Del Mar S/N", Dpto: "LIMA", Prov: "LIMA", Alto: 8, Ancho: 46, Largo: 46, FechaEnBodegaCrossdock: "10/11/26 08:03:17", FechaFalloEntrega: "2026-11-11", PromesaEntrega: "11/11/26 12:00:00", FechaSiniestro: "", "Fecha Actual": "13/11/26" },
+        { Flujo: "OPL", Oficina: "Hub Crossdock", Rastreo: "167438493248801", sku_codigo: "1756221023961", sku_descripcion: "Par De Manubrios Cromados Importados Seguros", "Estado Actual": "Reenvío a cliente", "Direccion Actual": "Ca, Villa Del Mar S/N", Dpto: "LIMA", Prov: "LIMA", Alto: 10, Ancho: 18, Largo: 75, FechaEnBodegaCrossdock: "10/11/26 08:03:17", FechaFalloEntrega: "2026-11-11", PromesaEntrega: "11/11/26 12:00:00", FechaSiniestro: "", "Fecha Actual": "13/11/26" },
+        { Flujo: "OPL", Oficina: "Hub Crossdock", Rastreo: "167553494820801", sku_codigo: "1686088081368", sku_descripcion: "Maquina Abdominales AB Cruncher 5 Min Shaper", "Estado Actual": "En bodega Crossdock", "Direccion Actual": "Ca, Villa Del Mar S/N", Dpto: "LIMA", Prov: "LIMA", Alto: 55, Ancho: 45, Largo: 100, FechaEnBodegaCrossdock: "13/11/26 02:26:17", FechaFalloEntrega: "", PromesaEntrega: "14/11/26 12:00:00", FechaSiniestro: "", "Fecha Actual": "13/11/26" },
+        { Flujo: "OPL", Oficina: "Hub Crossdock", Rastreo: "167562167958301", sku_codigo: "1775059203616", sku_descripcion: "Ruteadora PLM6001 600W Ingco Carpinteria", "Estado Actual": "En bodega Crossdock", "Direccion Actual": "Av. Las Huertas Lote 4A", Dpto: "LIMA", Prov: "LIMA", Alto: 13, Ancho: 22, Largo: 31, FechaEnBodegaCrossdock: "13/11/26 03:07:05", FechaFalloEntrega: "", PromesaEntrega: "14/11/26 12:00:00", FechaSiniestro: "", "Fecha Actual": "13/11/26" },
+        { Flujo: "OPL", Oficina: "Hub Crossdock", Rastreo: "167575168164301", sku_codigo: "1790785859090", sku_descripcion: "Ventilador Oster De Pedestal 18 Color Negro", "Estado Actual": "En bodega Crossdock", "Direccion Actual": "Av. Las Huertas Lote 4A", Dpto: "LIMA", Prov: "LIMA", Alto: 65, Ancho: 45, Largo: 55, FechaEnBodegaCrossdock: "13/11/26 04:46:56", FechaFalloEntrega: "", PromesaEntrega: "14/11/26 12:00:00", FechaSiniestro: "", "Fecha Actual": "13/11/26" },
+        { Flujo: "OPL", Oficina: "Hub Crossdock", Rastreo: "V18443985PLZV01", sku_codigo: "1776789412203", sku_descripcion: "UNIVERSE NUTRITION ISO WHEY 90 1KG COOKIE", "Estado Actual": "En bodega Crossdock", "Direccion Actual": "Av. A 101", Dpto: "LIMA", Prov: "LIMA", Alto: 30, Ancho: 22, Largo: 22, FechaEnBodegaCrossdock: "13/11/26 05:04:31", FechaFalloEntrega: "", PromesaEntrega: "14/11/26 12:00:00", FechaSiniestro: "", "Fecha Actual": "13/11/26" },
+        { Flujo: "OPL", Oficina: "Hub Crossdock", Rastreo: "V18445894PLZV01", sku_codigo: "1790785859090", sku_descripcion: "Ventilador Oster De Pedestal 18 Color Negro", "Estado Actual": "En bodega Crossdock", "Direccion Actual": "Av. A 101", Dpto: "LIMA", Prov: "LIMA", Alto: 65, Ancho: 45, Largo: 55, FechaEnBodegaCrossdock: "13/11/26 04:48:01", FechaFalloEntrega: "", PromesaEntrega: "14/11/26 12:00:00", FechaSiniestro: "", "Fecha Actual": "13/11/26" },
+        // Registro "OTRO" que será omitido de la tabla de Resumen Operativo
+        { Flujo: "", Oficina: "Hub Crossdock", Rastreo: "240121000006310135", sku_codigo: "115315707", sku_descripcion: "Porta Comidas X2 Electrolux 950ml", "Estado Actual": "Reingreso", "Direccion Actual": "Av. Collasuyo 2964", Dpto: "CUSCO", Prov: "CUSCO", Alto: 0.19, Ancho: 0.13, Largo: 0.09, FechaEnBodegaCrossdock: "15/05/25 02:08:26", FechaFalloEntrega: "", PromesaEntrega: "21/05/25 12:00:00", FechaSiniestro: "", "Fecha Actual": "12/11/26" },
+        // Registros Click & Collect CON ubicación pero con estado distinto ("En Devolución" / "Fallo de entrega") para demostrar la tabla de validación final
+        { Flujo: "OPL", Oficina: "Hub Crossdock", Rastreo: "167417490594101", sku_codigo: "1784130667672", sku_descripcion: "Cargador Original Samsung USB-C 45W", "Estado Actual": "En Devolución", "Direccion Actual": "Ca, Villa Del Mar S/N", Dpto: "LIMA", Prov: "LIMA", Alto: 15, Ancho: 10, Largo: 10, FechaEnBodegaCrossdock: "06/11/26 07:52:13", FechaFalloEntrega: "2026-11-09", PromesaEntrega: "07/11/26 12:00:00", FechaSiniestro: "", "Fecha Actual": "09/11/26" },
+        { Flujo: "OPL", Oficina: "Hub Crossdock", Rastreo: "167345157774601", sku_codigo: "1789151772505", sku_descripcion: "Apple iPhone 12 Mini 64GB Negro Reacondicionado", "Estado Actual": "Fallo de entrega", "Direccion Actual": "Av. Las Huertas Lote 4A", Dpto: "LIMA", Prov: "LIMA", Alto: 4, Ancho: 9, Largo: 16, FechaEnBodegaCrossdock: "09/11/26 03:02:52", FechaFalloEntrega: "2026-11-11", PromesaEntrega: "10/11/26 12:00:00", FechaSiniestro: "", "Fecha Actual": "11/11/26" }
+      ];
+
+      const demoTMS = [
+        { RASTREO: "167506494340301", FORMA_ENTREGA: "Click & Collect", ESTADO_TMS: "Reenvío a cliente", NOMBRE_SELLER: "Intercorp", DISTRITO_CLIENTE: "VILLA EL SALVADOR" },
+        { RASTREO: "167438493248801", FORMA_ENTREGA: "Click & Collect", ESTADO_TMS: "Reenvío a cliente", NOMBRE_SELLER: "Intercorp", DISTRITO_CLIENTE: "VILLA EL SALVADOR" },
+        { RASTREO: "167553494820801", FORMA_ENTREGA: "Click & Collect", ESTADO_TMS: "En bodega Crossdock", NOMBRE_SELLER: "Intercorp", DISTRITO_CLIENTE: "VILLA EL SALVADOR" },
+        { RASTREO: "167562167958301", FORMA_ENTREGA: "Click & Collect", ESTADO_TMS: "En bodega Crossdock", NOMBRE_SELLER: "Intercorp", DISTRITO_CLIENTE: "SAN MARTIN DE PORRES" },
+        { RASTREO: "167575168164301", FORMA_ENTREGA: "Click & Collect", ESTADO_TMS: "En bodega Crossdock", NOMBRE_SELLER: "Intercorp", DISTRITO_CLIENTE: "SAN MARTIN DE PORRES" },
+        { RASTREO: "V18443985PLZV01", FORMA_ENTREGA: "Click & Collect", ESTADO_TMS: "En bodega Crossdock", NOMBRE_SELLER: "Intercorp", DISTRITO_CLIENTE: "PUNTA NEGRA" },
+        { RASTREO: "V18445894PLZV01", FORMA_ENTREGA: "Click & Collect", ESTADO_TMS: "En bodega Crossdock", NOMBRE_SELLER: "Intercorp", DISTRITO_CLIENTE: "PUNTA NEGRA" },
+        { RASTREO: "240121000006310135", FORMA_ENTREGA: "Click & Collect", ESTADO_TMS: "Reingreso", NOMBRE_SELLER: "Electroluxgsc-Sc7b531c04b8662", DISTRITO_CLIENTE: "CUSCO" },
+        { RASTREO: "167417490594101", FORMA_ENTREGA: "Click & Collect", ESTADO_TMS: "En Devolución", NOMBRE_SELLER: "Intercorp", DISTRITO_CLIENTE: "VILLA EL SALVADOR" },
+        { RASTREO: "167345157774601", FORMA_ENTREGA: "Click & Collect", ESTADO_TMS: "Fallo de entrega", NOMBRE_SELLER: "Intercorp", DISTRITO_CLIENTE: "SAN MARTIN DE PORRES" }
+      ];
+
+      const demoRecibo = [
+        { Rastreo: "167506494340301", codigoRolContainer: "ROL-VES-001" },
+        { Rastreo: "167438493248801", codigoRolContainer: "ROL-VES-002" },
+        { Rastreo: "167562167958301", codigoRolContainer: "ROL-SMP-014" },
+        { Rastreo: "V18443985PLZV01", codigoRolContainer: "ROL-PNE-008" },
+        // Los siguientes 2 tienen ubicación pero su estado TMS es "En Devolución" / "Fallo de entrega"
+        { Rastreo: "167417490594101", codigoRolContainer: "ROL-REV-901" },
+        { Rastreo: "167345157774601", codigoRolContainer: "ROL-REV-902" }
+      ];
+
+      ejecutarLogicaDeNegocio(demoDashboard, demoTMS, demoRecibo, true);
+    }
+
+    // Inicializar reglas al abrir la aplicación
+    cargarReglasGuardadas();
+  </script>
 </body>
 </html>
