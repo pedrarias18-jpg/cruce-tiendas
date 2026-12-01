@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control Operativo Qolqas - Cruce Automático</title>
+  <!-- Tailwind CSS para diseño moderno -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (xlsx) para leer y exportar Excel localmente en el navegador -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen p-6">
+
+  <div class="max-w-5xl mx-auto bg-white shadow-lg rounded-2xl p-8 border border-slate-200">
+    <!-- Encabezado -->
+    <div class="flex items-center justify-between border-b pb-4 mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">📦 Automatización de Cruce: Qolqas, TMS & Recibo</h1>
+        <p class="text-sm text-slate-500 mt-1">
+          🔒 <strong>Procesamiento 100% Local:</strong> Tus archivos se procesan dentro de tu laptop y no se suben a ningún servidor externo.
+        </p>
+      </div>
+      <span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-3 py-1 rounded-full">Click & Collect</span>
+    </div>
+
+    <!-- Sección de Carga de Archivos -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+      <!-- 1. Dashboard -->
+      <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 bg-slate-50 hover:border-blue-500 transition">
+        <label class="block text-sm font-semibold text-slate-700 mb-2">1️⃣ Archivo Dashboard (Qolqas)</label>
+        <input type="file" id="fileDashboard" accept=".xlsx,.xls,.csv" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
+        <p class="text-xs text-slate-400 mt-2">Selecciona 1 archivo (.xlsx o .csv)</p>
+      </div>
+
+      <!-- 2. TMS (Múltiples) -->
+      <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 bg-slate-50 hover:border-blue-500 transition">
+        <label class="block text-sm font-semibold text-slate-700 mb-2">2️⃣ Reporte(s) by TMS</label>
+        <input type="file" id="filesTMS" accept=".xlsx,.xls,.csv" multiple class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer">
+        <p class="text-xs text-slate-400 mt-2">Puedes seleccionar 1 o varios archivos</p>
+      </div>
+
+      <!-- 3. Reporte-recibo -->
+      <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 bg-slate-50 hover:border-blue-500 transition">
+        <label class="block text-sm font-semibold text-slate-700 mb-2">3️⃣ Reporte-recibo (Ubicaciones)</label>
+        <input type="file" id="fileRecibo" accept=".xlsx,.xls,.csv" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-600 file:text-white hover:file:bg-teal-700 cursor-pointer">
+        <p class="text-xs text-slate-400 mt-2">Contiene columna codigoRolContainer</p>
+      </div>
+    </div>
+
+    <!-- Panel editable de Reglas Seller | Distrito -->
+    <details class="mb-6 bg-slate-100 rounded-xl p-4 border border-slate-200">
+      <summary class="font-semibold text-sm cursor-pointer text-slate-700">
+        ⚙️ Configurar / Añadir Reglas de Tiendas (Seller | Distrito = Tienda)
+      </summary>
+      <p class="text-xs text-slate-500 mt-2 mb-2">
+        Formato por línea: <code>SELLER | DISTRITO = TIENDA</code> (Sin tildes y en mayúsculas). Puedes agregar nuevas líneas aquí mismo antes de procesar:
+      </p>
+      <textarea id="rulesInput" rows="5" class="w-full p-3 text-xs font-mono border rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">INTERCORP | VILLA EL SALVADOR = OESCHLE
+INTERCORP | PUNTA NEGRA = PLAZA VEA
+INTERCORP | SAN MARTIN DE PORRES = PROMART</textarea>
+    </details>
+
+    <!-- Botones de Acción -->
+    <div class="flex flex-wrap items-center gap-4 mb-6">
+      <button id="btnProcess" onclick="procesarArchivos()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-6 rounded-xl shadow transition">
+        ⚙️ Procesar y Cruzar Información
+      </button>
+      <button id="btnDownload" onclick="descargarExcel()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-6 rounded-xl shadow transition">
+        📥 Descargar Excel Consolidado (Resumen + Detalle)
+      </button>
+      <span id="statusMsg" class="text-sm text-slate-600 font-medium"></span>
+    </div>
+
+    <!-- Resultados en Pantalla -->
+    <div id="resultsSection" class="hidden space-y-6 border-t pt-6">
+      <div>
+        <h2 class="text-lg font-bold text-slate-800 mb-3">📋 Resumen Operativo por Tienda (Rastreos Únicos)</h2>
+        <div class="overflow-x-auto">
+          <table id="tableResumen" class="min-w-full text-sm text-left border rounded-lg overflow-hidden"></table>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-lg font-bold text-slate-800 mb-3">👀 Vista Previa del Detalle (Primeros 15 registros)</h2>
+        <div class="overflow-x-auto max-h-80 border rounded-lg">
+          <table id="tableDetalle" class="min-w-full text-xs text-left"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+let globalResumen = [];
+let globalDetalle = [];
+
+// Función para normalizar textos (Mayúsculas, sin tildes, sin espacios dobles)
+function limpiarTexto(val) {
+  if (val === null || val === undefined) return "";
+  return String(val)
+    .trim()
+    .toUpperCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ");
+}
+
+// Leer un archivo Excel/CSV y convertirlo a JSON
+function leerArchivo(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const firstSheet = workbook.SheetNames[0];
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet], { defval: "" });
+        resolve(rows);
+      } catch (err) {
+        reject(err);
+      }
+    };
+    reader.onerror = reject;
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+// Buscar nombre de columna ignorando mayúsculas/minúsculas
+function encontrarColumna(filaEjemplo, nombreBuscado) {
+  const objetivo = nombreBuscado.toLowerCase().trim();
+  return Object.keys(filaEjemplo || {}).find(k => k.toLowerCase().trim().includes(objetivo));
+}
+
+async function procesarArchivos() {
+  const fileDash = document.getElementById('fileDashboard').files[0];
+  const filesTMS = document.getElementById('filesTMS').files;
+  const fileRecibo = document.getElementById('fileRecibo').files[0];
+  const statusMsg = document.getElementById('statusMsg');
+
+  if (!fileDash || filesTMS.length === 0 || !fileRecibo) {
+    alert("⚠️ Por favor selecciona el archivo Dashboard, al menos 1 archivo TMS y el Reporte-recibo.");
+    return;
+  }
+
+  statusMsg.textContent = "⏳ Procesando archivos localmente en tu navegador...";
+  document.getElementById('btnDownload').classList.add('hidden');
+
+  try {
+    // 1. Leer reglas configuradas en el cuadro de texto
+    const mapaReglas = {};
+    const lineasReglas = document.getElementById('rulesInput').value.split('\n');
+    lineasReglas.forEach(linea => {
+      if (linea.includes('=')) {
+        const [llave, tienda] = linea.split('=');
+        const partes = llave.split('|');
+        if (partes.length === 2) {
+          const claveLimpia = `${limpiarTexto(partes[0])} | ${limpiarTexto(partes[1])}`;
+          mapaReglas[claveLimpia] = limpiarTexto(tienda);
+        }
+      }
+    });
+
+    // 2. Leer todos los archivos
+    const dataDashboard = await leerArchivo(fileDash);
+    const dataRecibo = await leerArchivo(fileRecibo);
+
+    let dataTMS = [];
+    for (let i = 0; i < filesTMS.length; i++) {
+      const temp = await leerArchivo(filesTMS[i]);
+      dataTMS = dataTMS.concat(temp);
+    }
+
+    // 3. Crear diccionario TMS indexado por RASTREO
+    const mapaTMS = new Map();
+    if (dataTMS.length > 0) {
+      const colRastreoTMS = encontrarColumna(dataTMS[0], 'rastreo');
+      const colForma = encontrarColumna(dataTMS[0], 'forma_entrega');
+      const colEstado = encontrarColumna(dataTMS[0], 'estado_tms');
+      const colSeller = encontrarColumna(dataTMS[0], 'nombre_seller');
+      const colDistrito = encontrarColumna(dataTMS[0], 'distrito_cliente');
+
+      dataTMS.forEach(row => {
+        const key = String(row[colRastreoTMS] || "").trim().toUpperCase();
+        if (key && !mapaTMS.has(key)) {
+          mapaTMS.set(key, {
+            FORMA_ENTREGA: row[colForma] || "",
+            ESTADO_TMS: row[colEstado] || "",
+            NOMBRE_SELLER: row[colSeller] || "",
+            DISTRITO_CLIENTE: row[colDistrito] || ""
+          });
+        }
+      });
+    }
+
+    // 4. Crear diccionario Recibo indexado por RASTREO
+    const mapaRecibo = new Map();
+    if (dataRecibo.length > 0) {
+      const colRastreoRec = encontrarColumna(dataRecibo[0], 'rastreo');
+      const colRol = encontrarColumna(dataRecibo[0], 'codigorolcontainer');
+
+      dataRecibo.forEach(row => {
+        const key = String(row[colRastreoRec] || "").trim().toUpperCase();
+        if (key && !mapaRecibo.has(key)) {
+          mapaRecibo.set(key, row[colRol] || "");
+        }
+      });
+    }
+
+    // 5. Cruzar Dashboard + TMS + Recibo y Filtrar
+    const colRastreoDash = encontrarColumna(dataDashboard[0], 'rastreo');
+    const estadosValidos = new Set(['REINGRESO', 'REENVIO A CLIENTE', 'EN BODEGA CROSSDOCK']);
+
+    const filtrados = [];
+
+    dataDashboard.forEach(row => {
+      const rastreoKey = String(row[colRastreoDash] || "").trim().toUpperCase();
+      const infoTMS = mapaTMS.get(rastreoKey) || {};
+      const ubicacionRol = mapaRecibo.get(rastreoKey) || "";
+
+      const formaClean = limpiarTexto(infoTMS.FORMA_ENTREGA);
+      const estadoClean = limpiarTexto(infoTMS.ESTADO_TMS);
+
+      if (formaClean === 'CLICK & COLLECT' && estadosValidos.has(estadoClean)) {
+        const sellerClean = limpiarTexto(infoTMS.NOMBRE_SELLER);
+        const distritoClean = limpiarTexto(infoTMS.DISTRITO_CLIENTE);
+        const llaveSellerDistrito = `${sellerClean} | ${distritoClean}`;
+
+        const tiendaAsignada = mapaReglas[llaveSellerDistrito] || 'OTRO';
+        const tieneUbicacion = String(ubicacionRol).trim() !== "" && String(ubicacionRol).trim().toUpperCase() !== "NAN";
+        const statusDespacho = tieneUbicacion ? 'Ready-to-dispach' : 'Incomplete';
+
+        filtrados.push({
+          ...row,
+          FORMA_ENTREGA: infoTMS.FORMA_ENTREGA,
+          ESTADO_TMS: infoTMS.ESTADO_TMS,
+          NOMBRE_SELLER: infoTMS.NOMBRE_SELLER,
+          DISTRITO_CLIENTE: infoTMS.DISTRITO_CLIENTE,
+          codigoRolContainer: ubicacionRol,
+          Tienda: tiendaAsignada,
+          Status_Despacho: statusDespacho,
+          _rastreoKey: rastreoKey
+        });
+      }
+    });
+
+    // 6. Construir Resumen Operativo por Rastreos Únicos
+    const vistos = new Set();
+    const conteoPorTienda = {};
+
+    filtrados.forEach(item => {
+      if (!vistos.has(item._rastreoKey)) {
+        vistos.add(item._rastreoKey);
+        const t = item.Tienda;
+        if (!conteoPorTienda[t]) {
+          conteoPorTienda[t] = { Tienda: t, 'Ready-to-dispach': 0, 'Incomplete': 0, 'TOTAL GENERAL': 0 };
+        }
+        conteoPorTienda[t][item.Status_Despacho]++;
+        conteoPorTienda[t]['TOTAL GENERAL']++;
+      }
+    });
+
+    const resumenArray = Object.values(conteoPorTienda).sort((a, b) => b['TOTAL GENERAL'] - a['TOTAL GENERAL']);
+    let totalReady = 0, totalInc = 0, totalGen = 0;
+
+    resumenArray.forEach(r => {
+      totalReady += r['Ready-to-dispach'];
+      totalInc += r['Incomplete'];
+      totalGen += r['TOTAL GENERAL'];
+      r['% Listo'] = r['TOTAL GENERAL'] > 0 ? ((r['Ready-to-dispach'] / r['TOTAL GENERAL']) * 100).toFixed(1) + '%' : '0.0%';
+    });
+
+    resumenArray.push({
+      Tienda: 'TOTAL GENERAL',
+      'Ready-to-dispach': totalReady,
+      'Incomplete': totalInc,
+      'TOTAL GENERAL': totalGen,
+      '% Listo': totalGen > 0 ? ((totalReady / totalGen) * 100).toFixed(1) + '%' : '0.0%'
+    });
+
+    // Limpiar llave auxiliar antes de exportar
+    globalDetalle = filtrados.map(({ _rastreoKey, ...rest }) => rest);
+    globalResumen = resumenArray;
+
+    // Mostrar en la interfaz
+    renderizarTabla('tableResumen', globalResumen);
+    renderizarTabla('tableDetalle', globalDetalle.slice(0, 15));
+
+    document.getElementById('resultsSection').classList.remove('hidden');
+    document.getElementById('btnDownload').classList.remove('hidden');
+    statusMsg.textContent = `✅ ¡Listo! ${totalGen} rastreos únicos encontrados (${globalDetalle.length} líneas en total).`;
+
+  } catch (error) {
+    console.error(error);
+    statusMsg.textContent = "❌ Ocurrió un error al procesar los archivos. Verifica que las columnas sean las correctas.";
+  }
+}
+
+function renderizarTabla(tableId, data) {
+  const table = document.getElementById(tableId);
+  table.innerHTML = "";
+  if (!data || data.length === 0) return;
+
+  const headers = Object.keys(data[0]);
+  const thead = `<thead class="bg-slate-200 text-slate-700 font-semibold"><tr>${headers.map(h => `<th class="px-3 py-2 border-b">${h}</th>`).join('')}</tr></thead>`;
+  const tbody = `<tbody class="divide-y">${data.map(row => `<tr class="hover:bg-slate-50">${headers.map(h => `<td class="px-3 py-2 whitespace-nowrap">${row[h] ?? ''}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  table.innerHTML = thead + tbody;
+}
+
+function descargarExcel() {
+  const wb = XLSX.utils.book_new();
+  const wsResumen = XLSX.utils.json_to_sheet(globalResumen);
+  const wsDetalle = XLSX.utils.json_to_sheet(globalDetalle);
+
+  XLSX.utils.book_append_sheet(wb, wsResumen, "Resumen_Operativo");
+  XLSX.utils.book_append_sheet(wb, wsDetalle, "Detalle");
+
+  XLSX.writeFile(wb, "control_despacho_consolidado.xlsx");
+}
+</script>
+</body>
+</html>
