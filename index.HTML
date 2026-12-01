@@ -45,6 +45,32 @@
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
 
+    /* Clase de Modo Oscuro */
+    body.dark-mode {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --border: #334155;
+      --border-strong: #475569;
+      --ink: #f8fafc;
+      --ink-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --brand: #3b82f6;
+      --brand-hover: #60a5fa;
+      --brand-soft: #1e293b;
+      --brand-border: #475569;
+      --success: #10b981;
+      --success-hover: #34d399;
+      --success-soft: #064e3b;
+      --success-border: #047857;
+      --warning: #f59e0b;
+      --warning-soft: #78350f;
+      --warning-border: #d97706;
+      --danger: #ef4444;
+      --danger-soft: #7f1d1d;
+      --danger-border: #b91c1c;
+    }
+
     * {
       box-sizing: border-box;
     }
@@ -56,6 +82,7 @@
       background-color: var(--bg);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     /* Shell Layout */
@@ -112,10 +139,10 @@
       color: var(--muted);
     }
 
-    .header-badges {
+    .header-controls {
       display: flex;
       align-items: center;
-      gap: var(--space-2);
+      gap: var(--space-3);
       flex-wrap: wrap;
     }
 
@@ -141,6 +168,25 @@
       border: 1px solid var(--brand-border);
     }
 
+    .btn-toggle-dark {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-toggle-dark:hover {
+      background: var(--border);
+    }
+
     .container {
       max-width: 1260px;
       margin: 0 auto;
@@ -162,7 +208,7 @@
     .section-header {
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: var(--space-3);
       margin-bottom: var(--space-4);
@@ -209,10 +255,19 @@
       background: #f8fbff;
     }
 
+    body.dark-mode .upload-box:hover,
+    body.dark-mode .upload-box:focus-within {
+      background: #1e293b;
+    }
+
     .upload-box.has-file {
       border-style: solid;
       border-color: var(--success);
       background: #f4fdf9;
+    }
+
+    body.dark-mode .upload-box.has-file {
+      background: #022c22;
     }
 
     .upload-label {
@@ -234,6 +289,10 @@
       border-radius: 6px;
       background: #e2e8f0;
       color: var(--ink-secondary);
+    }
+
+    body.dark-mode .step-tag {
+      background: #334155;
     }
 
     .upload-hint {
@@ -268,6 +327,10 @@
       border-color: #94a3b8;
     }
 
+    body.dark-mode .file-input::file-selector-button:hover {
+      background: #334155;
+    }
+
     .file-meta {
       font-size: 12px;
       font-weight: 500;
@@ -280,50 +343,76 @@
       font-weight: 600;
     }
 
-    /* Rules Manager */
-    .rules-panel {
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--surface-alt);
-      overflow: hidden;
+    /* Modal / Overlay Rules Manager */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease-in-out;
     }
 
-    .rules-summary {
-      padding: var(--space-4) var(--space-5);
-      cursor: pointer;
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+      width: 90%;
+      max-width: 800px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      transform: scale(0.95);
+      transition: transform 0.2s ease-in-out;
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--space-4);
-      user-select: none;
-      font-weight: 600;
-      font-size: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: var(--space-3);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
       color: var(--ink);
-      list-style: none;
     }
 
-    .rules-summary::-webkit-details-marker {
-      display: none;
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 20px;
+      cursor: pointer;
+      padding: var(--space-1);
     }
 
-    .rules-summary:hover {
-      background: #f1f5f9;
-    }
-
-    .rules-summary-left {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      flex-wrap: wrap;
-    }
-
-    .rules-body {
-      border-top: 1px solid var(--border);
-      padding: var(--space-5);
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
+    .modal-close:hover {
+      color: var(--ink);
     }
 
     .rules-form {
@@ -376,6 +465,9 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: var(--space-3);
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 4px;
     }
 
     .rule-item {
@@ -390,12 +482,12 @@
     }
 
     .rule-item.fixed {
-      background: #f8fafc;
+      background: var(--surface-alt);
       border-left: 3px solid var(--brand);
     }
 
     .rule-item.custom {
-      background: #ffffff;
+      background: var(--surface);
       border-left: 3px solid var(--success);
     }
 
@@ -457,6 +549,15 @@
       background: var(--danger-soft);
       color: var(--danger);
       border-color: var(--danger-border);
+    }
+
+    /* Import Export Buttons for Rules */
+    .rules-transfer-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-2);
+      border-top: 1px solid var(--border);
+      padding-top: var(--space-3);
     }
 
     /* Buttons & Action Bar */
@@ -613,11 +714,11 @@
     }
 
     tbody tr:hover {
-      background: #f8fafc;
+      background: var(--surface-alt);
     }
 
     .row-total td {
-      background: #f1f5f9;
+      background: var(--surface-alt);
       font-weight: 700;
       border-top: 2px solid var(--border-strong);
     }
@@ -682,8 +783,37 @@
       border-color: var(--warning-border);
       background: #fffdf9;
     }
+    
+    body.dark-mode .card-alert {
+      background: #252422;
+      border-color: var(--warning-border);
+    }
+
+    /* Dropdown Filter layout */
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    
+    .filter-select {
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--brand);
+    }
   </style>
-<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+</head>
 <body>
 
   <!-- Header -->
@@ -696,8 +826,11 @@
           <p class="app-subtitle">Cruce automatizado de Dashboard, Reportes TMS y Ubicaciones de Recibo</p>
         </div>
       </div>
-      <div class="header-badges">
-        <span class="pill pill-local">🔒 Procesamiento 100% Local en Laptop</span>
+      <div class="header-controls">
+        <button type="button" class="btn-toggle-dark" id="themeToggler" onclick="toggleDarkMode()">
+          🌙 Modo Oscuro
+        </button>
+        <span class="pill pill-local">🔒 Procesamiento 100% Local</span>
         <span class="pill pill-mode">Click &amp; Collect</span>
       </div>
     </div>
@@ -713,9 +846,14 @@
           <h2 class="section-title">1. Carga de Archivos Operativos</h2>
           <p class="section-desc">Selecciona tus archivos Excel (<code>.xlsx</code>, <code>.xls</code>) o <code>.csv</code>. Ningún archivo sale de tu equipo.</p>
         </div>
-        <button type="button" class="btn btn-secondary" onclick="cargarDemostracion()">
-          🧪 Probar con datos de ejemplo (Demo)
-        </button>
+        <div class="btn-group">
+          <button type="button" class="btn btn-secondary" onclick="abrirGestorReglas()">
+            ⚙️ Configurar Reglas de Tiendas
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="cargarDemostracion()">
+            🧪 Probar con datos de ejemplo (Demo)
+          </button>
+        </div>
       </div>
 
       <div class="upload-grid">
@@ -759,46 +897,6 @@
         </div>
       </div>
 
-      <!-- Gestor Amigable de Reglas de Tiendas -->
-      <div style="margin-top: var(--space-5);">
-        <details class="rules-panel" id="rulesDetails">
-          <summary class="rules-summary">
-            <div class="rules-summary-left">
-              <span>⚙️ Gestor de Reglas de Asignación de Tiendas (Seller + Distrito)</span>
-              <span class="pill pill-mode" id="rulesCountBadge">3 reglas activas</span>
-            </div>
-            <span style="font-size: 12px; color: var(--brand);">Ver / Añadir tiendas ▾</span>
-          </summary>
-          <div class="rules-body">
-            <p style="margin: 0; font-size: 13px; color: var(--muted);">
-              Las <strong>3 reglas principales</strong> vienen fijas por defecto. Si necesitas añadir una nueva tienda, ingrésala una sola vez aquí abajo y quedará guardada automáticamente en el navegador de tu laptop.
-            </p>
-
-            <!-- Formulario para agregar nueva regla -->
-            <div class="rules-form">
-              <div class="field-group">
-                <label class="field-label" for="inputSeller">Nombre Seller (en TMS)</label>
-                <input type="text" id="inputSeller" class="text-input" placeholder="Ej. INTERCORP o FALABELLA">
-              </div>
-              <div class="field-group">
-                <label class="field-label" for="inputDistrito">Distrito Cliente (en TMS)</label>
-                <input type="text" id="inputDistrito" class="text-input" placeholder="Ej. SANTIAGO DE SURCO">
-              </div>
-              <div class="field-group">
-                <label class="field-label" for="inputTienda">Tienda a Asignar</label>
-                <input type="text" id="inputTienda" class="text-input" placeholder="Ej. VIVANDA">
-              </div>
-              <button type="button" class="btn btn-primary" onclick="agregarReglaPersonalizada()">
-                + Guardar Tienda
-              </button>
-            </div>
-
-            <!-- Lista visual de reglas activas -->
-            <div class="rules-grid" id="rulesContainer"></div>
-          </div>
-        </details>
-      </div>
-
       <!-- Barra de Acciones -->
       <div class="actions-bar" style="margin-top: var(--space-5);">
         <div class="btn-group">
@@ -806,12 +904,62 @@
             ⚙️ Procesar y Cruzar Información
           </button>
           <button type="button" id="btnDownload" class="btn btn-success hidden" onclick="descargarExcel()">
-            📥 Descargar Excel Consolidado
+            📥 Descargar Excel Consolidado (Resumen + Detalle)
           </button>
         </div>
         <div id="statusBanner" class="status-banner"></div>
       </div>
     </section>
+
+    <!-- Modal del Gestor Amigable de Reglas de Tiendas -->
+    <div class="modal-overlay" id="rulesModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 class="modal-title">⚙️ Gestor de Reglas de Asignación de Tiendas (Seller + Distrito)</h3>
+          <button type="button" class="modal-close" onclick="cerrarGestorReglas()">✖</button>
+        </div>
+        
+        <p style="margin: 0; font-size: 13px; color: var(--muted);">
+          Las <strong>3 reglas principales</strong> de Intercorp vienen fijas. Puedes añadir tiendas para cualquier combinación de <strong>Seller + Distrito</strong>. Se guardan automáticamente en tu navegador y puedes exportarlas para compartirlas con tu equipo.
+        </p>
+
+        <!-- Formulario para agregar nueva regla -->
+        <div class="rules-form">
+          <div class="field-group">
+            <label class="field-label" for="inputSeller">Nombre Seller (en TMS)</label>
+            <input type="text" id="inputSeller" class="text-input" placeholder="Ej. INTERCORP o FALABELLA">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inputDistrito">Distrito Cliente (en TMS)</label>
+            <input type="text" id="inputDistrito" class="text-input" placeholder="Ej. SANTIAGO DE SURCO">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inputTienda">Tienda a Asignar</label>
+            <input type="text" id="inputTienda" class="text-input" placeholder="Ej. VIVANDA">
+          </div>
+          <button type="button" class="btn btn-primary" onclick="agregarReglaPersonalizada()">
+            + Guardar Tienda
+          </button>
+        </div>
+
+        <!-- Lista de reglas -->
+        <div class="rules-grid" id="rulesContainer"></div>
+
+        <!-- Acciones de Importación / Exportación -->
+        <div class="rules-transfer-row">
+          <button type="button" class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px;" onclick="exportarReglasFichero()">
+            📤 Exportar Reglas (Compartir)
+          </button>
+          <button type="button" class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px;" onclick="importarReglasFichero()">
+            📥 Importar Reglas
+          </button>
+          <input type="file" id="rulesFileSelector" accept=".json" class="hidden" onchange="procesarImportacionFichero(event)">
+          <button type="button" class="btn btn-primary" style="font-size: 12px; padding: 6px 12px;" onclick="cerrarGestorReglas()">
+            ✓ Listo (Cerrar)
+          </button>
+        </div>
+      </div>
+    </div>
 
     <!-- Estado inicial antes de procesar -->
     <section id="initialEmptyState" class="card">
@@ -847,6 +995,20 @@
             </h2>
             <p class="section-desc">Muestra únicamente los registros filtrados que aún no tienen ubicación en <code>codigoRolContainer</code> (columnas operativas limpias).</p>
           </div>
+          
+          <div class="btn-group">
+            <!-- Filtro dinámico de tienda -->
+            <div class="filter-group">
+              <label class="field-label" style="margin-bottom: 0;" for="filterTienda">Filtrar Tienda:</label>
+              <select id="filterTienda" class="filter-select" onchange="filtrarVistaPrevia()">
+                <option value="ALL">Todas las tiendas</option>
+              </select>
+            </div>
+            <!-- Botón de descarga para este cuadro específico -->
+            <button type="button" class="btn btn-secondary" style="font-size:12px; padding: 6px 12px;" onclick="descargarCuadroPendientes()">
+              📥 Exportar Pendientes
+            </button>
+          </div>
         </div>
         <div class="table-wrapper table-scroll">
           <table id="tableIncomplete"></table>
@@ -865,6 +1027,10 @@
               Registros del Dashboard que <strong>sí tienen ubicación</strong> en <code>Reporte-recibo</code> y son <strong>Click &amp; Collect</strong>, pero su <code>ESTADO_TMS</code> <strong>no está</strong> en <em>Reingreso</em>, <em>En bodega Crossdock</em> ni <em>Reenvío a cliente</em>.
             </p>
           </div>
+          <!-- Botón de descarga para este cuadro específico -->
+          <button type="button" class="btn btn-secondary" style="font-size:12px; padding: 6px 12px;" onclick="descargarCuadroRevision()">
+            📥 Exportar Validación
+          </button>
         </div>
         <div class="table-wrapper table-scroll">
           <table id="tableRevision"></table>
@@ -914,6 +1080,39 @@
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/\s+/g, " ");
+    }
+
+    function toggleDarkMode() {
+      const body = document.body;
+      const toggler = document.getElementById("themeToggler");
+      body.classList.toggle("dark-mode");
+      
+      if (body.classList.contains("dark-mode")) {
+        toggler.textContent = "☀️ Modo Claro";
+        localStorage.setItem("qolqas_theme", "dark");
+      } else {
+        toggler.textContent = "🌙 Modo Oscuro";
+        localStorage.setItem("qolqas_theme", "light");
+      }
+    }
+
+    // Inicializar Tema preferido
+    (function initTheme() {
+      const savedTheme = localStorage.getItem("qolqas_theme");
+      if (savedTheme === "dark") {
+        document.addEventListener("DOMContentLoaded", () => {
+          document.body.classList.add("dark-mode");
+          document.getElementById("themeToggler").textContent = "☀️ Modo Claro";
+        });
+      }
+    })();
+
+    function abrirGestorReglas() {
+      document.getElementById("rulesModal").classList.add("open");
+    }
+
+    function cerrarGestorReglas() {
+      document.getElementById("rulesModal").classList.remove("open");
     }
 
     function cargarReglasGuardadas() {
@@ -1023,6 +1222,67 @@
         guardarReglasEnStorage();
         renderizarReglasUI();
       }
+    }
+
+    // Exportar reglas como archivo JSON
+    function exportarReglasFichero() {
+      const content = JSON.stringify(reglasPersonalizadas, null, 2);
+      const blob = new Blob([content], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "reglas_tiendas_qolqas.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importarReglasFichero() {
+      document.getElementById("rulesFileSelector").click();
+    }
+
+    function procesarImportacionFichero(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed)) {
+            // Unir y validar formato básico
+            let importadasValidas = parsed.filter(r => r.seller && r.distrito && r.tienda);
+            reglasPersonalizadas = [...reglasPersonalizadas];
+            
+            importadasValidas.forEach(nueva => {
+              const idx = reglasPersonalizadas.findIndex(
+                r => limpiarTexto(r.seller) === limpiarTexto(nueva.seller) && 
+                     limpiarTexto(r.distrito) === limpiarTexto(nueva.distrito)
+              );
+              if (idx >= 0) {
+                reglasPersonalizadas[idx].tienda = nueva.tienda;
+              } else {
+                reglasPersonalizadas.push({
+                  seller: nueva.seller,
+                  distrito: nueva.distrito,
+                  tienda: nueva.tienda,
+                  fixed: false
+                });
+              }
+            });
+
+            guardarReglasEnStorage();
+            renderizarReglasUI();
+            mostrarBanner("✅ Reglas importadas con éxito.", "success");
+          } else {
+            mostrarBanner("❌ Formato de archivo JSON de reglas no válido.", "error");
+          }
+        } catch (err) {
+          mostrarBanner("❌ Error al leer el archivo JSON de reglas.", "error");
+        }
+      };
+      reader.readAsText(file);
     }
 
     // =========================================================================
@@ -1286,6 +1546,18 @@
       globalIncompleteVista = soloIncomplete;
       globalRevisionUbicados = revisionUbicadosFueraEstado;
 
+      // Actualizar el dropdown de filtro dinámico de tiendas
+      const selector = document.getElementById("filterTienda");
+      selector.innerHTML = '<option value="ALL">Todas las tiendas</option>';
+      
+      const tiendasUnicas = [...new Set(soloIncomplete.map(item => item.Tienda).filter(Boolean))].sort();
+      tiendasUnicas.forEach(tienda => {
+        const opt = document.createElement("option");
+        opt.value = tienda;
+        opt.textContent = tienda;
+        selector.appendChild(opt);
+      });
+
       // 6. Renderizar resultados en pantalla
       document.getElementById("initialEmptyState").classList.add("hidden");
       document.getElementById("resultsContainer").classList.remove("hidden");
@@ -1302,6 +1574,18 @@
       mostrarBanner(`✅ ${origenTexto}: ${totalGen} rastreos únicos en tiendas (${soloIncomplete.length} pendientes de ubicación).`, "success");
     }
 
+    // Filtro dinámico en pantalla para la vista previa de pendientes de ubicación
+    function filtrarVistaPrevia() {
+      const tiendaSeleccionada = document.getElementById("filterTienda").value;
+      let datosFiltrados = globalIncompleteVista;
+      
+      if (tiendaSeleccionada !== "ALL") {
+        datosFiltrados = globalIncompleteVista.filter(item => item.Tienda === tiendaSeleccionada);
+      }
+      
+      renderizarTablaGenerica("tableIncomplete", datosFiltrados, "No hay pedidos pendientes de ubicación para la tienda seleccionada.");
+    }
+
     // =========================================================================
     // 4. RENDERIZADO DE TABLAS EN PANTALLA Y EXPORTACIÓN EXCEL
     // =========================================================================
@@ -1312,7 +1596,6 @@
         return;
       }
 
-      const headers = ["Tienda", "Ready-to-dispatch", "Incomplete", "TOTAL GENERAL", "% Listo"];
       const thead = `
         <thead>
           <tr>
@@ -1382,6 +1665,29 @@
       `;
 
       table.innerHTML = thead + tbody;
+    }
+
+    // Funciones para descargar cuadros específicos en archivos Excel individuales
+    function descargarCuadroPendientes() {
+      if (globalIncompleteVista.length === 0) {
+        alert("No hay datos de Pedidos Pendientes (Incomplete) para exportar.");
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(globalIncompleteVista);
+      XLSX.utils.book_append_sheet(wb, ws, "Pendientes_Incomplete");
+      XLSX.writeFile(wb, "pedidos_pendientes_incomplete.xlsx");
+    }
+
+    function descargarCuadroRevision() {
+      if (globalRevisionUbicados.length === 0) {
+        alert("No hay datos de Validación de Revisión para exportar.");
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(globalRevisionUbicados);
+      XLSX.utils.book_append_sheet(wb, ws, "Revision_Ubicados");
+      XLSX.writeFile(wb, "revision_ubicados_estado_distinto.xlsx");
     }
 
     function descargarExcel() {
