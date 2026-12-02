@@ -233,7 +233,7 @@
     /* File Upload Grid */
     .upload-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: var(--space-4);
     }
 
@@ -848,7 +848,7 @@
         </div>
         <div class="btn-group">
           <button type="button" class="btn btn-secondary" onclick="abrirGestorReglas()">
-            ⚙️ Configurar Reglas de Tiendas
+            ⚙️ Configurar Reglas de Tiendas <span class="pill pill-mode" id="rulesCountBadge" style="padding: 2px 8px; font-size: 11px;">8 tiendas configuradas</span>
           </button>
           <button type="button" class="btn btn-secondary" onclick="cargarDemostracion()">
             🧪 Probar con datos de ejemplo (Demo)
@@ -895,6 +895,19 @@
           <input type="file" id="fileRecibo" accept=".xlsx,.xls,.csv" class="file-input" onchange="actualizarEstadoArchivo('fileRecibo', 'boxRecibo', 'metaRecibo', false)">
           <div class="file-meta" id="metaRecibo">Sin archivo seleccionado</div>
         </div>
+
+        <!-- 4. ReporteMasterbox -->
+        <div class="upload-box" id="boxMasterbox">
+          <div>
+            <div class="upload-label">
+              <span>ReporteMasterbox (Ubicaciones)</span>
+              <span class="step-tag">Paso 4</span>
+            </div>
+            <p class="upload-hint">Cruza Número de Folio / Rastreo con <code>NUMERO MASTERBOX</code> para darlo por listo para despachar.</p>
+          </div>
+          <input type="file" id="fileMasterbox" accept=".xlsx,.xls,.csv" class="file-input" onchange="actualizarEstadoArchivo('fileMasterbox', 'boxMasterbox', 'metaMasterbox', false)">
+          <div class="file-meta" id="metaMasterbox">Sin archivo seleccionado</div>
+        </div>
       </div>
 
       <!-- Barra de Acciones -->
@@ -920,7 +933,7 @@
         </div>
         
         <p style="margin: 0; font-size: 13px; color: var(--muted);">
-          Las <strong>3 reglas principales</strong> de Intercorp vienen fijas. Puedes añadir tiendas para cualquier combinación de <strong>Seller + Distrito</strong>. Se guardan automáticamente en tu navegador y puedes exportarlas para compartirlas con tu equipo.
+          Las <strong>8 reglas principales</strong> (Intercorp, Tottus Cd Huachipa Secos Template y Viale) vienen fijas desde el origen. Puedes añadir tiendas adicionales para cualquier combinación de <strong>Seller + Distrito</strong> y quedarán guardadas en tu navegador.
         </p>
 
         <!-- Formulario para agregar nueva regla -->
@@ -1042,12 +1055,17 @@
 
   <script>
     // =========================================================================
-    // 1. REGLAS FIJAS POR DEFECTO Y PERSISTENCIA LOCAL DE NUEVAS TIENDAS
+    // 1. REGLAS FIJAS DE ORIGEN Y PERSISTENCIA LOCAL DE NUEVAS TIENDAS
     // =========================================================================
     const REGLAS_FIJAS = [
       { seller: "INTERCORP", distrito: "VILLA EL SALVADOR", tienda: "OESCHLE", fixed: true },
       { seller: "INTERCORP", distrito: "PUNTA NEGRA", tienda: "PLAZA VEA", fixed: true },
-      { seller: "INTERCORP", distrito: "SAN MARTIN DE PORRES", tienda: "PROMART", fixed: true }
+      { seller: "INTERCORP", distrito: "SAN MARTIN DE PORRES", tienda: "PROMART", fixed: true },
+      { seller: "TOTTUS CD HUACHIPA SECOS TEMPLATE", distrito: "VENTANILLA", tienda: "MAESTRO VENTANILLA", fixed: true },
+      { seller: "TOTTUS CD HUACHIPA SECOS TEMPLATE", distrito: "LOS OLIVOS", tienda: "MAESTRO NARANJAL", fixed: true },
+      { seller: "TOTTUS CD HUACHIPA SECOS TEMPLATE", distrito: "VILLA EL SALVADOR", tienda: "SODIMAC VES", fixed: true },
+      { seller: "VIALE", distrito: "INDEPENDENCIA", tienda: "TOTTUS MEGA PLAZA", fixed: true },
+      { seller: "VIALE", distrito: "SAN MIGUEL", tienda: "TOTTUS LA MARINA", fixed: true }
     ];
 
     const STORAGE_KEY_REGLAS = "qolqas_custom_store_rules_v1";
@@ -1338,6 +1356,21 @@
       return Object.keys(filaEjemplo || {}).find(k => k.toLowerCase().trim().includes(objetivo));
     }
 
+    function encontrarColumnaPorLista(filaEjemplo, listaPalabras) {
+      const keys = Object.keys(filaEjemplo || {});
+      for (const palabra of listaPalabras) {
+        const obj = limpiarTexto(palabra);
+        const hallada = keys.find(k => limpiarTexto(k).includes(obj));
+        if (hallada) return hallada;
+      }
+      return null;
+    }
+
+    function valorUbicacionValido(val) {
+      const s = String(val ?? "").trim().toUpperCase();
+      return s !== "" && s !== "NAN" && s !== "NULL" && s !== "NONE" && s !== "UNDEFINED";
+    }
+
     // Filtra las columnas no deseadas para las vistas previas en pantalla
     function limpiarColumnasVistaPrevia(rowObj) {
       const resultado = {};
@@ -1357,9 +1390,10 @@
       const fileDash = document.getElementById("fileDashboard").files[0];
       const filesTMS = document.getElementById("filesTMS").files;
       const fileRecibo = document.getElementById("fileRecibo").files[0];
+      const fileMasterbox = document.getElementById("fileMasterbox").files[0];
 
-      if (!fileDash || filesTMS.length === 0 || !fileRecibo) {
-        mostrarBanner("⚠️ Selecciona los 3 archivos (Dashboard, al menos 1 TMS y Reporte-recibo) antes de procesar.", "error");
+      if (!fileDash || filesTMS.length === 0 || (!fileRecibo && !fileMasterbox)) {
+        mostrarBanner("⚠️ Selecciona el archivo Dashboard, al menos 1 TMS y al menos un archivo de ubicaciones (Reporte-recibo y/o ReporteMasterbox).", "error");
         return;
       }
 
@@ -1367,7 +1401,8 @@
 
       try {
         const dataDashboard = await leerArchivoExcelOCsv(fileDash);
-        const dataRecibo = await leerArchivoExcelOCsv(fileRecibo);
+        const dataRecibo = fileRecibo ? await leerArchivoExcelOCsv(fileRecibo) : [];
+        const dataMasterbox = fileMasterbox ? await leerArchivoExcelOCsv(fileMasterbox) : [];
 
         let dataTMS = [];
         for (let i = 0; i < filesTMS.length; i++) {
@@ -1375,14 +1410,14 @@
           dataTMS = dataTMS.concat(temp);
         }
 
-        ejecutarLogicaDeNegocio(dataDashboard, dataTMS, dataRecibo, false);
+        ejecutarLogicaDeNegocio(dataDashboard, dataTMS, dataRecibo, dataMasterbox, false);
       } catch (err) {
         console.error(err);
         mostrarBanner("❌ Error al leer los archivos. Verifica que sean archivos Excel (.xlsx) o .csv válidos.", "error");
       }
     }
 
-    function ejecutarLogicaDeNegocio(dataDashboard, dataTMS, dataRecibo, esDemo) {
+    function ejecutarLogicaDeNegocio(dataDashboard, dataTMS, dataRecibo, dataMasterbox = [], esDemo = false) {
       if (!dataDashboard || dataDashboard.length === 0) {
         mostrarBanner("⚠️ El archivo Dashboard está vacío.", "error");
         return;
@@ -1412,16 +1447,49 @@
         });
       }
 
-      // 2. Indexar Reporte-recibo por RASTREO -> codigoRolContainer
+      // 2A. Indexar Reporte-recibo por RASTREO -> codigoRolContainer
       const mapaRecibo = new Map();
-      if (dataRecibo.length > 0) {
-        const colRastreoRec = encontrarColumna(dataRecibo[0], "rastreo") || "Rastreo";
-        const colRol = encontrarColumna(dataRecibo[0], "codigorolcontainer") || "codigoRolContainer";
+      if (dataRecibo && dataRecibo.length > 0) {
+        const colRastreoRec = encontrarColumnaPorLista(dataRecibo[0], ["rastreo", "folio"]) || "Rastreo";
+        const colRol = encontrarColumnaPorLista(dataRecibo[0], ["codigorolcontainer", "container", "contenedor", "ubicacion"]) || "codigoRolContainer";
 
         dataRecibo.forEach(row => {
           const key = String(row[colRastreoRec] || "").trim().toUpperCase();
-          if (key && !mapaRecibo.has(key)) {
-            mapaRecibo.set(key, row[colRol] || "");
+          const val = row[colRol] ?? "";
+          if (key && valorUbicacionValido(val)) {
+            mapaRecibo.set(key, String(val).trim());
+          }
+        });
+      }
+
+      // 2B. Indexar ReporteMasterbox por NÚMERO DE FOLIO / RASTREO -> NUMERO MASTERBOX (Ubicación)
+      const mapaMasterbox = new Map();
+      if (dataMasterbox && dataMasterbox.length > 0) {
+        const colFolioMB = encontrarColumnaPorLista(dataMasterbox[0], [
+          "numero de folio",
+          "numero_folio",
+          "nro folio",
+          "folio",
+          "numero de rastreo",
+          "rastreo"
+        ]) || Object.keys(dataMasterbox[0])[0];
+
+        const colUbicacionMB = encontrarColumnaPorLista(dataMasterbox[0], [
+          "numero masterbox",
+          "numero_masterbox",
+          "nro masterbox",
+          "masterbox",
+          "ubicacion",
+          "codigorolcontainer",
+          "contenedor"
+        ]);
+
+        dataMasterbox.forEach(row => {
+          const key = String(row[colFolioMB] || "").trim().toUpperCase();
+          if (!key) return;
+          const valMB = colUbicacionMB ? row[colUbicacionMB] : "MASTERBOX";
+          if (valorUbicacionValido(valMB)) {
+            mapaMasterbox.set(key, String(valMB).trim());
           }
         });
       }
@@ -1441,6 +1509,7 @@
 
         const infoTMS = mapaTMS.get(rastreoKey) || {};
         const ubicacionRol = mapaRecibo.get(rastreoKey) || "";
+        const ubicacionMB = mapaMasterbox.get(rastreoKey) || "";
 
         const formaClean = limpiarTexto(infoTMS.FORMA_ENTREGA);
         const estadoClean = limpiarTexto(infoTMS.ESTADO_TMS);
@@ -1448,10 +1517,19 @@
         // Normalizar "CLICK & COLLECT" o "CLICK&COLLECT"
         const esClickAndCollect = formaClean.replace(/\s+/g, "") === "CLICK&COLLECT";
 
-        const tieneUbicacion =
-          String(ubicacionRol).trim() !== "" &&
-          String(ubicacionRol).trim().toUpperCase() !== "NAN" &&
-          String(ubicacionRol).trim().toUpperCase() !== "NULL";
+        const tieneUbicacionRecibo = valorUbicacionValido(ubicacionRol);
+        const tieneUbicacionMasterbox = valorUbicacionValido(ubicacionMB);
+        const tieneUbicacion = tieneUbicacionRecibo || tieneUbicacionMasterbox;
+
+        // Consolidar texto de ubicación para visualización y exportación
+        let ubicacionConsolidada = "";
+        if (tieneUbicacionRecibo && tieneUbicacionMasterbox) {
+          ubicacionConsolidada = `${ubicacionRol} / ${ubicacionMB}`;
+        } else if (tieneUbicacionRecibo) {
+          ubicacionConsolidada = ubicacionRol;
+        } else if (tieneUbicacionMasterbox) {
+          ubicacionConsolidada = ubicacionMB;
+        }
 
         const sellerClean = limpiarTexto(infoTMS.NOMBRE_SELLER);
         const distritoClean = limpiarTexto(infoTMS.DISTRITO_CLIENTE);
@@ -1459,7 +1537,7 @@
         const tiendaAsignada = mapaReglas[llaveSellerDistrito] || "OTRO";
 
         if (esClickAndCollect && estadosPermitidos.has(estadoClean)) {
-          // Cumple filtro principal
+          // Cumple filtro principal: si tiene ubicación en Reporte-recibo O en ReporteMasterbox -> Ready-to-dispatch
           const statusDespacho = tieneUbicacion ? "Ready-to-dispatch" : "Incomplete";
 
           filtradosPrincipales.push({
@@ -1468,13 +1546,14 @@
             ESTADO_TMS: infoTMS.ESTADO_TMS,
             NOMBRE_SELLER: infoTMS.NOMBRE_SELLER,
             DISTRITO_CLIENTE: infoTMS.DISTRITO_CLIENTE,
-            codigoRolContainer: ubicacionRol,
+            codigoRolContainer: ubicacionConsolidada,
+            NUMERO_MASTERBOX: ubicacionMB,
             Tienda: tiendaAsignada,
             Status_Despacho: statusDespacho,
             _rastreoKey: rastreoKey
           });
         } else if (tieneUbicacion && esClickAndCollect && !estadosPermitidos.has(estadoClean)) {
-          // Validación solicitada: tiene ubicación en Reporte-recibo, es Click & Collect,
+          // Validación solicitada: tiene ubicación en Reporte-recibo o ReporteMasterbox, es Click & Collect,
           // pero NO está en ("Reingreso", "En bodega Crossdock", "Reenvío a cliente")
           revisionUbicadosFueraEstado.push(limpiarColumnasVistaPrevia({
             ...row,
@@ -1482,9 +1561,10 @@
             ESTADO_TMS: infoTMS.ESTADO_TMS || "SIN ESTADO EN TMS",
             NOMBRE_SELLER: infoTMS.NOMBRE_SELLER,
             DISTRITO_CLIENTE: infoTMS.DISTRITO_CLIENTE,
-            codigoRolContainer: ubicacionRol,
+            codigoRolContainer: ubicacionConsolidada,
+            NUMERO_MASTERBOX: ubicacionMB,
             Tienda_Referencia: tiendaAsignada,
-            Observacion: "Ubicado en contenedor con estado TMS distinto"
+            Observacion: "Ubicado en contenedor/masterbox con estado TMS distinto"
           }));
         }
       });
