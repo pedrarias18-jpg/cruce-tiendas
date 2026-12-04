@@ -2,15 +2,18 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Control Operativo Qolqas — Cruce Automático Click & Collect</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f4f6f8;--surface:#fff;--surface-alt:#f8fafc;--border:#e2e8f0;--border-strong:#cbd5e1;--ink:#0f172a;--ink-secondary:#334155;--muted:#64748b;--brand:#1d4ed8;--brand-hover:#1e40af;--brand-soft:#eff6ff;--brand-border:#bfdbfe;--success:#059669;--success-hover:#047857;--success-soft:#ecfdf5;--success-border:#a7f3d0;--warning:#d97706;--warning-soft:#fffbeb;--warning-border:#fde68a;--danger:#dc2626;--danger-soft:#fef2f2;--danger-border:#fecaca;--radius-sm:8px;--radius:12px;--radius-lg:16px;--shadow-sm:0 1px 2px rgba(15,23,42,.05);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 body.dark-mode{--bg:#0f172a;--surface:#1e293b;--surface-alt:#0f172a;--border:#334155;--border-strong:#475569;--ink:#f8fafc;--ink-secondary:#cbd5e1;--muted:#94a3b8;--brand:#3b82f6;--brand-hover:#60a5fa;--brand-soft:#1e293b;--brand-border:#475569;--success:#10b981;--success-hover:#34d399;--success-soft:#064e3b;--success-border:#047857;--warning:#f59e0b;--warning-soft:#78350f;--warning-border:#d97706;--danger:#ef4444;--danger-soft:#7f1d1d;--danger-border:#b91c1c}
 *{box-sizing:border-box}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
 body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .2s,color .2s}
-.app-header{background:var(--surface);border-bottom:1px solid var(--border);padding:var(--space-4) var(--space-6);position:sticky;top:0;z-index:20}
+.app-header{background:var(--surface);border-bottom:1px solid var(--border);padding:var(--space-4) var(--space-6);position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
 .header-inner{max-width:1260px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-4)}
 .brand-group{display:flex;align-items:center;gap:var(--space-3)}
 .brand-icon{width:40px;height:40px;border-radius:10px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0}
@@ -109,6 +112,40 @@ tbody tr:hover{background:var(--surface-alt)}
 .filter-group{display:flex;align-items:center;gap:var(--space-2)}
 .filter-select{font-family:var(--font);font-size:13px;font-weight:600;padding:6px 12px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);cursor:pointer;max-width:220px}
 .filter-select:focus{outline:none;border-color:var(--brand)}
+
+.container{max-width:1400px;padding:12px 16px;gap:12px}
+.card{padding:12px 14px;min-width:0}
+.app-header{padding:8px 16px}.brand-icon{width:32px;height:32px;font-size:15px}.app-title{font-size:16px}.app-subtitle{font-size:12px}
+.btn-toggle-dark{padding:6px 10px;font-size:16px;line-height:1;border-radius:50%}
+.section-header{justify-content:flex-start;margin-bottom:10px;gap:8px 12px}
+.section-header>.btn-group,.section-header>.filter-group{margin-left:auto}
+.section-title{font-size:15px}.section-desc{font-size:12px;margin-top:2px}
+.table-scroll{max-height:240px}table{font-size:12px}thead th{padding:8px 10px}tbody td{padding:7px 10px}
+.upload-grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.upload-box{padding:10px}
+.btn{padding:8px 14px;font-size:13px}
+.btn-collapse{border:1px solid var(--border-strong);background:var(--surface-alt);color:var(--ink);border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:13px;flex-shrink:0}
+.btn-collapse:hover{background:var(--border)}
+.card.collapsed .card-body{display:none}.card.collapsed .section-header{margin-bottom:0}
+.card-body .actions-bar{margin-top:12px!important}
+#resultsContainer{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;align-items:start}
+#resultsContainer.hidden{display:none!important}
+.span-5{grid-column:span 5}.span-6{grid-column:span 6}.span-7{grid-column:span 7}.span-12{grid-column:span 12}
+@media(max-width:1000px){.span-5,.span-6,.span-7{grid-column:span 12}}
+.kpis{grid-column:span 12;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--brand);border-radius:var(--radius);padding:8px 12px;box-shadow:var(--shadow-sm)}
+.kpi b{display:block;font-size:22px;line-height:1.15}.kpi span{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase}
+.kpi.ok{border-left-color:var(--success)}.kpi.warn{border-left-color:var(--warning)}.kpi.bad{border-left-color:var(--danger)}
+.chart{display:flex;flex-direction:column;gap:7px;max-height:260px;overflow-y:auto}
+.bar-row{display:grid;grid-template-columns:minmax(80px,32%) 1fr 34px;align-items:center;gap:8px;font-size:12px}
+.bar-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink-secondary)}
+.bar-track{display:flex;height:16px;background:var(--surface-alt);border-radius:6px;overflow:hidden;border:1px solid var(--border)}
+.bar-seg.ready{background:var(--success)}.bar-seg.inc{background:var(--warning)}
+.bar-total{text-align:right}
+.legend{display:flex;gap:12px;font-size:11px;color:var(--muted)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.ms{position:relative}
+.ms-btn{font-family:inherit;font-size:12px;font-weight:600;padding:5px 10px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-panel{position:absolute;right:0;top:calc(100% + 4px);z-index:50;min-width:220px;max-height:240px;overflow:auto;background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.15);padding:6px}
+.ms-opt{display:flex;gap:8px;align-items:center;padding:5px 8px;font-size:12px;cursor:pointer;border-radius:6px;white-space:nowrap}.ms-opt:hover{background:var(--surface-alt)}
 </style>
 </head>
 <body>
@@ -123,7 +160,7 @@ tbody tr:hover{background:var(--surface-alt)}
       </div>
     </div>
     <div class="header-controls">
-      <button type="button" class="btn-toggle-dark" id="themeToggler" onclick="toggleDarkMode()">🌙 Modo Oscuro</button>
+      <button type="button" class="btn-toggle-dark" id="themeToggler" title="Cambiar entre modo claro y oscuro" aria-label="Cambiar entre modo claro y oscuro" onclick="toggleDarkMode()">🌙</button>
       <span class="pill pill-local">🔒 Procesamiento 100% Local</span>
       <span class="pill pill-mode">Click &amp; Collect</span>
     </div>
@@ -240,8 +277,12 @@ tbody tr:hover{background:var(--surface-alt)}
 
   <div id="resultsContainer" class="hidden" style="display:flex;flex-direction:column;gap:var(--space-6);">
 
-    <!-- Resumen -->
-    <section class="card">
+    <div class="kpis" id="kpis"></div>
+    <section class="card span-5" id="modGrafico">
+      <div class="section-header"><div><h2 class="section-title">📊 Total por tienda</h2><p class="section-desc">Rastreos únicos. Responde al filtro del Resumen.</p></div></div>
+      <div class="chart" id="chartTiendas"></div>
+    </section>
+    <section class="card span-7" id="modResumen">
       <div class="section-header">
         <div>
           <h2 class="section-title">📋 Resumen Operativo por Tienda (Rastreos Únicos)</h2>
@@ -249,14 +290,14 @@ tbody tr:hover{background:var(--surface-alt)}
         </div>
         <div class="filter-group">
           <label class="field-label" style="margin-bottom:0" for="filterResumenTienda">Filtrar Tienda:</label>
-          <select id="filterResumenTienda" class="filter-select" onchange="renderResumenFiltrado()"><option value="ALL">Todas las tiendas</option></select>
+          <div class="ms" id="filterResumenTienda" data-cb="renderResumenFiltrado" data-all="Todas las tiendas"></div>
         </div>
       </div>
       <div class="table-wrapper"><table id="tableResumen"></table></div>
     </section>
 
     <!-- OTRO -->
-    <section class="card card-alert hidden" id="cardOtro">
+    <section class="card card-alert span-12 hidden" id="cardOtro">
       <div class="section-header">
         <div>
           <h2 class="section-title"><span>🏷️ Sin tienda asignada (OTRO)</span><span class="status-badge badge-alert" id="badgeOtroCount">0</span></h2>
@@ -266,8 +307,7 @@ tbody tr:hover{background:var(--surface-alt)}
       <div class="table-wrapper table-scroll"><table id="tableOtro"></table></div>
     </section>
 
-    <!-- Pendientes -->
-    <section class="card">
+    <section class="card span-6">
       <div class="section-header">
         <div>
           <h2 class="section-title">
@@ -279,7 +319,7 @@ tbody tr:hover{background:var(--surface-alt)}
         <div class="btn-group">
           <div class="filter-group">
             <label class="field-label" style="margin-bottom:0" for="filterTienda">Filtrar Tienda:</label>
-            <select id="filterTienda" class="filter-select" onchange="filtrarVistaPrevia()"><option value="ALL">Todas las tiendas</option></select>
+            <div class="ms" id="filterTienda" data-cb="filtrarVistaPrevia" data-all="Todas las tiendas"></div>
           </div>
           <button type="button" class="btn btn-secondary" style="font-size:12px;padding:6px 12px;" onclick="descargarCuadroPendientes()">📥 Exportar Pendientes</button>
         </div>
@@ -287,8 +327,7 @@ tbody tr:hover{background:var(--surface-alt)}
       <div class="table-wrapper table-scroll"><table id="tableIncomplete"></table></div>
     </section>
 
-    <!-- Revisión -->
-    <section class="card card-alert">
+    <section class="card card-alert span-6">
       <div class="section-header">
         <div>
           <h2 class="section-title">
@@ -302,11 +341,11 @@ tbody tr:hover{background:var(--surface-alt)}
         <div class="btn-group">
           <div class="filter-group">
             <label class="field-label" style="margin-bottom:0" for="filterRevisionTienda">Tienda:</label>
-            <select id="filterRevisionTienda" class="filter-select" onchange="filtrarRevision()"><option value="ALL">Todas las tiendas</option></select>
+            <div class="ms" id="filterRevisionTienda" data-cb="filtrarRevision" data-all="Todas las tiendas"></div>
           </div>
           <div class="filter-group">
             <label class="field-label" style="margin-bottom:0" for="filterRevisionEstado">Estado TMS:</label>
-            <select id="filterRevisionEstado" class="filter-select" onchange="filtrarRevision()"><option value="ALL">Todos los estados</option></select>
+            <div class="ms" id="filterRevisionEstado" data-cb="filtrarRevision" data-all="Todos los estados"></div>
           </div>
           <button type="button" class="btn btn-secondary" style="font-size:12px;padding:6px 12px;" onclick="descargarCuadroRevision()">📥 Exportar Validación</button>
         </div>
@@ -314,6 +353,22 @@ tbody tr:hover{background:var(--surface-alt)}
       <div class="table-wrapper table-scroll"><table id="tableRevision"></table></div>
     </section>
 
+    <section class="card card-alert span-12" id="modFaltantes">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><span>🔎 Ubicados que no están en el Dashboard</span><span class="status-badge badge-alert" id="badgeFaltantesCount">0 casos</span></h2>
+          <p class="section-desc">Rastreos con ubicación en <code>Reporte-recibo</code> o <code>ReporteMasterbox</code> que no aparecen en el archivo Dashboard.</p>
+        </div>
+        <div class="btn-group">
+          <div class="filter-group">
+            <label class="field-label" style="margin-bottom:0">Origen:</label>
+            <div class="ms" id="filterFaltOrigen" data-cb="filtrarFaltantes" data-all="Todos los orígenes"></div>
+          </div>
+          <button type="button" class="btn btn-secondary" style="font-size:12px;padding:6px 12px;" onclick="descargarCuadroFaltantes()">📥 Exportar</button>
+        </div>
+      </div>
+      <div class="table-wrapper table-scroll"><table id="tableFaltantes"></table></div>
+    </section>
   </div>
 </main>
 
@@ -351,20 +406,20 @@ function esc(s) {
 }
 
 function toggleDarkMode() {
-  const toggler = document.getElementById("themeToggler");
+  const t = document.getElementById("themeToggler");
   document.body.classList.toggle("dark-mode");
-  const oscuro = document.body.classList.contains("dark-mode");
-  toggler.textContent = oscuro ? "☀️ Modo Claro" : "🌙 Modo Oscuro";
-  try { localStorage.setItem("qolqas_theme", oscuro ? "dark" : "light"); } catch (e) {}
+  const o = document.body.classList.contains("dark-mode");
+  t.textContent = o ? "☀️" : "🌙";
+  try { localStorage.setItem("qolqas_theme", o ? "dark" : "light"); } catch (e) {}
 }
 
 (function initTheme() {
   let saved = null;
   try { saved = localStorage.getItem("qolqas_theme"); } catch (e) {}
-  if (saved === "dark") {
+  if (saved === "dark" || (saved === null && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches)) {
     document.addEventListener("DOMContentLoaded", () => {
       document.body.classList.add("dark-mode");
-      document.getElementById("themeToggler").textContent = "☀️ Modo Claro";
+      document.getElementById("themeToggler").textContent = "☀️";
     });
   }
 })();
@@ -432,12 +487,7 @@ function eliminarReglaPersonalizada(i) {
 }
 
 function exportarReglasFichero() {
-  const blob = new Blob([JSON.stringify(reglasPersonalizadas, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = "reglas_tiendas_qolqas.json";
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  guardarArchivo("reglas_tiendas_qolqas.json", JSON.stringify(reglasPersonalizadas, null, 2));
 }
 
 function importarReglasFichero() { document.getElementById("rulesFileSelector").click(); }
@@ -551,9 +601,13 @@ function esMasReciente(a, b) {
 }
 
 function llenarSelect(id, valores, textoTodos) {
-  const sel = document.getElementById(id);
-  const unicos = [...new Set(valores.filter(Boolean))].sort();
-  sel.innerHTML = `<option value="ALL">${textoTodos}</option>` + unicos.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  const el = document.getElementById(id);
+  const u = [...new Set(valores.filter(Boolean).map(String))].sort();
+  el._all = textoTodos; el._sel = new Set(u); el._tot = u.length;
+  el.innerHTML = `<button type="button" class="ms-btn" onclick="msToggle('${id}')"><span class="ms-lbl"></span> ▾</button>
+    <div class="ms-panel hidden"><label class="ms-opt"><input type="checkbox" data-all checked onchange="msAll('${id}',this.checked)"> <strong>Seleccionar todo</strong></label>
+    ${u.map(v => `<label class="ms-opt"><input type="checkbox" value="${esc(v)}" checked onchange="msChange('${id}')"> ${esc(v)}</label>`).join("")}</div>`;
+  msLabel(id);
 }
 
 // ===================== 3. MOTOR DE CRUCE =====================
@@ -710,6 +764,17 @@ function ejecutarLogicaDeNegocio(dataDashboard, dataTMS, dataRecibo, dataMasterb
     }
   });
 
+  // 3B. Ubicados (recibo / masterbox) que no están en el Dashboard
+  const dashKeys = new Set(dataDashboard.map(r => String(r[colRastreoDash] || "").trim().toUpperCase()).filter(Boolean));
+  const noDash = [];
+  new Set([...mapaRecibo.keys(), ...mapaMasterbox.keys()]).forEach(k => {
+    if (dashKeys.has(k)) return;
+    const r = mapaRecibo.get(k) || "", m = mapaMasterbox.get(k) || "", t = mapaTMS.get(k) || {};
+    noDash.push({ Rastreo: k, Origen: r && m ? "Ambos" : (r ? "Reporte-recibo" : "Masterbox"), codigoRolContainer: r, NUMERO_MASTERBOX: m,
+      FORMA_ENTREGA: t.FORMA_ENTREGA || "", ESTADO_TMS: t.ESTADO_TMS || "Sin datos en TMS", NOMBRE_SELLER: t.NOMBRE_SELLER || "", DISTRITO_CLIENTE: t.DISTRITO_CLIENTE || "" });
+  });
+  globalFaltantes = noDash;
+
   // 4. Resumen por rastreos únicos (los "OTRO" se agrupan aparte)
   const vistosResumen = new Set();
   const vistosOtro = new Set();
@@ -767,6 +832,7 @@ function ejecutarLogicaDeNegocio(dataDashboard, dataTMS, dataRecibo, dataMasterb
   llenarSelect("filterResumenTienda", globalResumen.filter(r => r.Tienda !== "TOTAL GENERAL").map(r => r.Tienda), "Todas las tiendas");
   llenarSelect("filterRevisionTienda", globalRevisionUbicados.map(x => x.Tienda_Referencia), "Todas las tiendas");
   llenarSelect("filterRevisionEstado", globalRevisionUbicados.map(x => x.ESTADO_TMS), "Todos los estados");
+  llenarSelect("filterFaltOrigen", globalFaltantes.map(x => x.Origen), "Todos los orígenes");
 
   document.getElementById("initialEmptyState").classList.add("hidden");
   document.getElementById("resultsContainer").classList.remove("hidden");
@@ -777,6 +843,8 @@ function ejecutarLogicaDeNegocio(dataDashboard, dataTMS, dataRecibo, dataMasterb
   renderizarOtro();
   renderizarTablaGenerica("tableIncomplete", globalIncompleteVista, "🎉 ¡Excelente! No hay pedidos pendientes (Incomplete). Todos cuentan con ubicación.");
   filtrarRevision();
+  filtrarFaltantes();
+  renderKpis();
 
   const origen = esDemo ? "Datos de demostración cargados" : "Proceso completado con éxito";
   mostrarBanner(`✅ ${origen}: ${totalGen} rastreos únicos en tiendas (${soloIncomplete.length} pendientes de ubicación). ${notaTMS}`, "success");
@@ -784,14 +852,12 @@ function ejecutarLogicaDeNegocio(dataDashboard, dataTMS, dataRecibo, dataMasterb
 
 // ===================== 4. FILTROS, POP-UP Y RENDER =====================
 function filtrarVistaPrevia() {
-  const t = document.getElementById("filterTienda").value;
-  const datos = t === "ALL" ? globalIncompleteVista : globalIncompleteVista.filter(i => i.Tienda === t);
-  renderizarTablaGenerica("tableIncomplete", datos, "No hay pedidos pendientes de ubicación para la tienda seleccionada.");
+  const datos = globalIncompleteVista.filter(i => inSel("filterTienda", i.Tienda));
+  renderizarTablaGenerica("tableIncomplete", datos, "No hay pedidos pendientes de ubicación para las tiendas seleccionadas.");
 }
 
 function renderResumenFiltrado() {
-  const t = document.getElementById("filterResumenTienda").value;
-  const filas = globalResumen.filter(r => r.Tienda !== "TOTAL GENERAL" && (t === "ALL" || r.Tienda === t));
+  const filas = globalResumen.filter(r => r.Tienda !== "TOTAL GENERAL" && inSel("filterResumenTienda", r.Tienda));
   const ready = filas.reduce((a, r) => a + r["Ready-to-dispatch"], 0);
   const inc = filas.reduce((a, r) => a + r["Incomplete"], 0);
   const total = ready + inc;
@@ -800,6 +866,7 @@ function renderResumenFiltrado() {
     "% Listo": total ? ((ready / total) * 100).toFixed(1) + "%" : "0.0%"
   }];
   renderizarTablaResumen("tableResumen", resumenVisible);
+  renderGrafico();
 }
 
 function renderizarTablaResumen(tableId, data) {
@@ -825,8 +892,7 @@ function renderizarTablaResumen(tableId, data) {
 function verRastreos(i, status) {
   const fila = resumenVisible[i];
   if (!fila) return;
-  const tFiltro = document.getElementById("filterResumenTienda").value;
-  let lista = globalUnicos.filter(x => fila.Tienda === "TOTAL GENERAL" ? (tFiltro === "ALL" || x.Tienda === tFiltro) : x.Tienda === fila.Tienda);
+  let lista = globalUnicos.filter(x => fila.Tienda === "TOTAL GENERAL" ? inSel("filterResumenTienda", x.Tienda) : x.Tienda === fila.Tienda);
   if (status !== "ALL") lista = lista.filter(x => x.Status_Despacho === status);
 
   detalleActual = lista.map(x => ({
@@ -849,13 +915,11 @@ function exportarDetalle() {
   if (!detalleActual.length) return;
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, hojaConFormato(detalleActual), "Rastreos");
-  XLSX.writeFile(wb, nombreArchivo("rastreos_detalle"));
+  guardarLibro(wb, nombreArchivo("rastreos_detalle"));
 }
 
 function filtrarRevision() {
-  const t = document.getElementById("filterRevisionTienda").value;
-  const e = document.getElementById("filterRevisionEstado").value;
-  globalRevisionVista = globalRevisionUbicados.filter(x => (t === "ALL" || x.Tienda_Referencia === t) && (e === "ALL" || x.ESTADO_TMS === e));
+  globalRevisionVista = globalRevisionUbicados.filter(x => inSel("filterRevisionTienda", x.Tienda_Referencia) && inSel("filterRevisionEstado", x.ESTADO_TMS));
   document.getElementById("badgeRevisionCount").textContent = `${globalRevisionVista.length} caso(s) para revisión`;
   renderizarTablaGenerica("tableRevision", globalRevisionVista, "✅ Sin casos para los filtros elegidos (o no hay paquetes Click & Collect con ubicación fuera de los estados permitidos).");
 }
@@ -905,6 +969,77 @@ function renderizarTablaGenerica(tableId, data, emptyMessage) {
   table.innerHTML = thead + tbody;
 }
 
+
+// ---- Filtros de opción múltiple
+function inSel(id, v) { const el = document.getElementById(id); return !el || !el._sel || el._sel.has(String(v)); }
+function msLabel(id) {
+  const el = document.getElementById(id), n = el._sel.size;
+  el.querySelector(".ms-lbl").textContent = n === el._tot ? el._all : (n === 0 ? "Ninguna" : (n === 1 ? [...el._sel][0] : n + " seleccionadas"));
+}
+function msToggle(id) {
+  document.querySelectorAll(".ms-panel").forEach(p => { if (p.parentNode.id !== id) p.classList.add("hidden"); });
+  document.querySelector("#" + id + " .ms-panel").classList.toggle("hidden");
+}
+function msAll(id, on) { document.getElementById(id).querySelectorAll("input[value]").forEach(c => c.checked = on); msChange(id); }
+function msChange(id) {
+  const el = document.getElementById(id), cs = [...el.querySelectorAll("input[value]")];
+  el._sel = new Set(cs.filter(c => c.checked).map(c => c.value));
+  el.querySelector("input[data-all]").checked = el._sel.size === cs.length;
+  msLabel(id);
+  const f = window[el.dataset.cb]; if (f) f();
+}
+document.addEventListener("click", e => { if (!e.target.closest(".ms")) document.querySelectorAll(".ms-panel").forEach(p => p.classList.add("hidden")); });
+
+// ---- Gráfico y KPIs
+function renderGrafico() {
+  const filas = resumenVisible.filter(r => r.Tienda !== "TOTAL GENERAL");
+  const box = document.getElementById("chartTiendas");
+  if (!filas.length) { box.innerHTML = `<div class="empty-state">Sin datos para graficar.</div>`; return; }
+  const max = Math.max(1, ...filas.map(r => r["TOTAL GENERAL"]));
+  box.innerHTML = `<div class="legend"><span><i style="background:var(--success)"></i>Ready-to-dispatch</span><span><i style="background:var(--warning)"></i>Incomplete</span></div>` +
+    filas.map(r => `<div class="bar-row"><span class="bar-name" title="${esc(r.Tienda)}">${esc(r.Tienda)}</span>
+      <div class="bar-track" title="Ready: ${r["Ready-to-dispatch"]} · Incomplete: ${r.Incomplete}"><div class="bar-seg ready" style="width:${r["Ready-to-dispatch"] / max * 100}%"></div><div class="bar-seg inc" style="width:${r.Incomplete / max * 100}%"></div></div>
+      <strong class="bar-total">${r["TOTAL GENERAL"]}</strong></div>`).join("");
+}
+function renderKpis() {
+  const t = globalResumen.find(r => r.Tienda === "TOTAL GENERAL") || { "Ready-to-dispatch": 0, Incomplete: 0, "TOTAL GENERAL": 0, "% Listo": "0.0%" };
+  const k = [["", "Rastreos en tiendas", t["TOTAL GENERAL"]], ["ok", "Ready-to-dispatch", t["Ready-to-dispatch"]], ["warn", "Incomplete", t.Incomplete], ["", "% Listo", t["% Listo"]],
+    ["bad", "Sin tienda (OTRO)", globalOtroTotal], ["bad", "En revisión", globalRevisionUbicados.length], ["bad", "No están en Dashboard", globalFaltantes.length]];
+  document.getElementById("kpis").innerHTML = k.map(([c, l, v]) => `<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`).join("");
+}
+
+// ---- Ubicados que no están en el Dashboard
+let globalFaltantes = [], globalFaltantesVista = [];
+function filtrarFaltantes() {
+  globalFaltantesVista = globalFaltantes.filter(x => inSel("filterFaltOrigen", x.Origen));
+  document.getElementById("badgeFaltantesCount").textContent = `${globalFaltantesVista.length} caso(s)`;
+  renderizarTablaGenerica("tableFaltantes", globalFaltantesVista, "✅ Todos los rastreos ubicados están en el Dashboard.");
+}
+function descargarCuadroFaltantes() {
+  if (!globalFaltantesVista.length) { mostrarBanner("⚠️ No hay datos de ubicados fuera del Dashboard para exportar.", "error"); return; }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, hojaConFormato(globalFaltantesVista), "No_en_Dashboard");
+  guardarLibro(wb, nombreArchivo("ubicados_no_en_dashboard"));
+}
+
+// ---- Módulos desplegables
+function initColapsables() {
+  document.querySelectorAll("main section.card").forEach(c => {
+    const h = c.querySelector(":scope > .section-header");
+    if (!h) return;
+    const body = document.createElement("div"); body.className = "card-body";
+    while (h.nextSibling) body.appendChild(h.nextSibling);
+    c.appendChild(body);
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn-collapse"; b.title = "Mostrar / ocultar módulo"; b.textContent = "▾";
+    b.setAttribute("aria-expanded", "true");
+    const toggle = () => { const col = c.classList.toggle("collapsed"); b.textContent = col ? "▸" : "▾"; b.setAttribute("aria-expanded", String(!col)); };
+    b.onclick = toggle;
+    h.firstElementChild.style.cursor = "pointer"; h.firstElementChild.onclick = toggle;
+    h.insertBefore(b, h.firstChild);
+  });
+}
+
 // ===================== 5. EXPORTACIÓN A EXCEL =====================
 // Hoja con columnas auto-ajustadas y filtros en los encabezados
 function hojaConFormato(datos) {
@@ -916,23 +1051,34 @@ function hojaConFormato(datos) {
   return ws;
 }
 
+// Descargas: guardado directo desde el navegador
+function guardarArchivo(filename, data) {
+  const blob = new Blob([data], { type: "application/octet-stream" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function guardarLibro(wb, filename) { XLSX.writeFile(wb, filename); }
+
 function nombreArchivo(base) {
   const d = new Date(), p = n => String(n).padStart(2, "0");
   return `${base}_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.xlsx`;
 }
 
 function descargarCuadroPendientes() {
-  if (!globalIncompleteVista.length) { alert("No hay datos de Pedidos Pendientes (Incomplete) para exportar."); return; }
+  if (!globalIncompleteVista.length) { mostrarBanner("No hay datos de Pedidos Pendientes (Incomplete) para exportar.", "error"); return; }
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, hojaConFormato(globalIncompleteVista), "Pendientes_Incomplete");
-  XLSX.writeFile(wb, nombreArchivo("pedidos_pendientes"));
+  guardarLibro(wb, nombreArchivo("pedidos_pendientes"));
 }
 
 function descargarCuadroRevision() {
-  if (!globalRevisionVista.length) { alert("No hay datos de Validación de Revisión para exportar."); return; }
+  if (!globalRevisionVista.length) { mostrarBanner("No hay datos de Validación de Revisión para exportar.", "error"); return; }
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, hojaConFormato(globalRevisionVista), "Revision_Ubicados");
-  XLSX.writeFile(wb, nombreArchivo("revision_ubicados"));
+  guardarLibro(wb, nombreArchivo("revision_ubicados"));
 }
 
 function descargarExcel() {
@@ -941,8 +1087,9 @@ function descargarExcel() {
   XLSX.utils.book_append_sheet(wb, hojaConFormato(globalResumen), "Resumen_Operativo");
   XLSX.utils.book_append_sheet(wb, hojaConFormato(globalDetalleExport), "Detalle");
   if (globalOtro.length) XLSX.utils.book_append_sheet(wb, hojaConFormato(globalOtro), "Sin_Tienda_OTRO");
+  if (globalFaltantes.length) XLSX.utils.book_append_sheet(wb, hojaConFormato(globalFaltantes), "No_en_Dashboard");
   if (globalRevisionUbicados.length) XLSX.utils.book_append_sheet(wb, hojaConFormato(globalRevisionUbicados), "Revision_Ubicados");
-  XLSX.writeFile(wb, nombreArchivo("control_despacho"));
+  guardarLibro(wb, nombreArchivo("control_despacho"));
 }
 
 // ===================== 6. DEMO =====================
@@ -984,12 +1131,14 @@ function cargarDemostracion() {
     { Rastreo: "167562167958301", codigoRolContainer: "ROL-SMP-014" },
     { Rastreo: "V18443985PLZV01", codigoRolContainer: "ROL-PNE-008" },
     { Rastreo: "167417490594101", codigoRolContainer: "ROL-REV-901" },
-    { Rastreo: "167345157774601", codigoRolContainer: "ROL-REV-902" }
+    { Rastreo: "167345157774601", codigoRolContainer: "ROL-REV-902" },
+    { Rastreo: "167999000000001", codigoRolContainer: "ROL-X-777" }
   ];
   ejecutarLogicaDeNegocio(demoDashboard, demoTMS, demoRecibo, [], true);
 }
 
 cargarReglasGuardadas();
+initColapsables();
 </script>
 </body>
 </html>
