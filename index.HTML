@@ -146,6 +146,7 @@ tbody tr:hover{background:var(--surface-alt)}
 .ms-btn{font-family:inherit;font-size:12px;font-weight:600;padding:5px 10px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ms-panel{position:absolute;right:0;top:calc(100% + 4px);z-index:50;min-width:220px;max-height:240px;overflow:auto;background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.15);padding:6px}
 .ms-opt{display:flex;gap:8px;align-items:center;padding:5px 8px;font-size:12px;cursor:pointer;border-radius:6px;white-space:nowrap}.ms-opt:hover{background:var(--surface-alt)}
+.kpi-btn{font-family:inherit;text-align:left;cursor:pointer;color:inherit}.kpi-btn:hover{filter:brightness(.97);box-shadow:0 2px 8px rgba(0,0,0,.12)}
 </style>
 </head>
 <body>
@@ -268,6 +269,18 @@ tbody tr:hover{background:var(--surface-alt)}
     </div>
   </div>
 
+  <div class="modal-overlay" id="otroModal" onclick="if(event.target===this)cerrarOtro()">
+    <div class="modal-card" style="max-width:900px">
+      <div class="modal-header">
+        <h3 class="modal-title" id="otroTitulo">🏷️ Sin tienda asignada (OTRO)</h3>
+        <button type="button" class="modal-close" onclick="cerrarOtro()">✖</button>
+      </div>
+      <p class="section-desc" style="margin:0">Rastreos Click &amp; Collect que no coinciden con ninguna regla de Seller + Distrito. Crea la regla y vuelve a presionar "Procesar".</p>
+      <div class="table-wrapper table-scroll"><table id="tableOtro"></table></div>
+      <div class="rules-transfer-row"><button type="button" class="btn btn-primary" onclick="cerrarOtro()">Cerrar</button></div>
+    </div>
+  </div>
+
   <section id="initialEmptyState" class="card">
     <div class="empty-state">
       <p class="empty-state-title">Listo para procesar tus archivos de turno</p>
@@ -297,16 +310,6 @@ tbody tr:hover{background:var(--surface-alt)}
     </section>
 
     <!-- OTRO -->
-    <section class="card card-alert span-12 hidden" id="cardOtro">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title"><span>🏷️ Sin tienda asignada (OTRO)</span><span class="status-badge badge-alert" id="badgeOtroCount">0</span></h2>
-          <p class="section-desc">Rastreos Click &amp; Collect que no coinciden con ninguna regla de Seller + Distrito. Crea la regla y vuelve a presionar "Procesar".</p>
-        </div>
-      </div>
-      <div class="table-wrapper table-scroll"><table id="tableOtro"></table></div>
-    </section>
-
     <section class="card span-6">
       <div class="section-header">
         <div>
@@ -314,7 +317,7 @@ tbody tr:hover{background:var(--surface-alt)}
             <span>⏳ Vista Previa: Pedidos Pendientes de Ubicación (<code>Incomplete</code>)</span>
             <span class="status-badge badge-incomplete" id="badgeIncompleteCount">0 pendientes</span>
           </h2>
-          <p class="section-desc">Muestra únicamente los registros que aún no tienen ubicación en <code>codigoRolContainer</code> (columnas operativas limpias).</p>
+          <p class="section-desc">Muestra únicamente los registros con tienda asignada que aún no tienen ubicación en <code>codigoRolContainer</code> (columnas operativas limpias).</p>
         </div>
         <div class="btn-group">
           <div class="filter-group">
@@ -357,9 +360,13 @@ tbody tr:hover{background:var(--surface-alt)}
       <div class="section-header">
         <div>
           <h2 class="section-title"><span>🔎 Ubicados que no están en el Dashboard</span><span class="status-badge badge-alert" id="badgeFaltantesCount">0 casos</span></h2>
-          <p class="section-desc">Rastreos con ubicación en <code>Reporte-recibo</code> o <code>ReporteMasterbox</code> que no aparecen en el archivo Dashboard.</p>
+          <p class="section-desc">Pedidos anclados en <code>Reporte-recibo</code> o <code>ReporteMasterbox</code> que no figuran en el Dashboard, pero cuya ubicación está vigente (tiene hoy pedidos de esa tienda en el Dashboard).</p>
         </div>
         <div class="btn-group">
+          <div class="filter-group">
+            <label class="field-label" style="margin-bottom:0">Tienda:</label>
+            <div class="ms" id="filterFaltTienda" data-cb="filtrarFaltantes" data-all="Todas las tiendas"></div>
+          </div>
           <div class="filter-group">
             <label class="field-label" style="margin-bottom:0">Origen:</label>
             <div class="ms" id="filterFaltOrigen" data-cb="filtrarFaltantes" data-all="Todos los orígenes"></div>
@@ -747,7 +754,7 @@ function ejecutarLogicaDeNegocio(dataDashboard, dataTMS, dataRecibo, dataMasterb
         NUMERO_MASTERBOX: ubicacionMB,
         Tienda: tiendaAsignada,
         Status_Despacho: tieneUbicacion ? "Ready-to-dispatch" : "Incomplete",
-        _rastreoKey: rastreoKey
+        _rastreoKey: rastreoKey, _locR: ubicacionRol, _locM: ubicacionMB
       });
     } else if (tieneUbicacion && esClickAndCollect && !estadosPermitidos.has(estadoClean)) {
       revisionUbicadosFueraEstado.push(limpiarColumnasVistaPrevia({
@@ -764,14 +771,31 @@ function ejecutarLogicaDeNegocio(dataDashboard, dataTMS, dataRecibo, dataMasterb
     }
   });
 
-  // 3B. Ubicados (recibo / masterbox) que no están en el Dashboard
+  // 3B. Ubicados que no están en el Dashboard, pero en ubicaciones vigentes de tiendas asignadas
+  // Una ubicación es "vigente" para una tienda si hoy tiene pedidos de esa tienda en el Dashboard.
   const dashKeys = new Set(dataDashboard.map(r => String(r[colRastreoDash] || "").trim().toUpperCase()).filter(Boolean));
+  const ubiTiendas = new Map();
+  filtradosPrincipales.forEach(it => {
+    if (it.Tienda === "OTRO") return;
+    [it._locR, it._locM].filter(valorUbicacionValido).forEach(v => {
+      const u = String(v).trim().toUpperCase();
+      if (!ubiTiendas.has(u)) ubiTiendas.set(u, new Set());
+      ubiTiendas.get(u).add(it.Tienda);
+    });
+  });
   const noDash = [];
   new Set([...mapaRecibo.keys(), ...mapaMasterbox.keys()]).forEach(k => {
     if (dashKeys.has(k)) return;
     const r = mapaRecibo.get(k) || "", m = mapaMasterbox.get(k) || "", t = mapaTMS.get(k) || {};
-    noDash.push({ Rastreo: k, Origen: r && m ? "Ambos" : (r ? "Reporte-recibo" : "Masterbox"), codigoRolContainer: r, NUMERO_MASTERBOX: m,
-      FORMA_ENTREGA: t.FORMA_ENTREGA || "", ESTADO_TMS: t.ESTADO_TMS || "Sin datos en TMS", NOMBRE_SELLER: t.NOMBRE_SELLER || "", DISTRITO_CLIENTE: t.DISTRITO_CLIENTE || "" });
+    const vigentes = new Set();
+    [r, m].filter(valorUbicacionValido).forEach(v => (ubiTiendas.get(String(v).trim().toUpperCase()) || []).forEach(x => vigentes.add(x)));
+    if (!vigentes.size) return; // la ubicación no tiene pedidos de tiendas asignadas en el Dashboard
+    const tTms = t.NOMBRE_SELLER !== undefined ? mapaReglas[`${limpiarTexto(t.NOMBRE_SELLER)} | ${limpiarTexto(t.DISTRITO_CLIENTE)}`] : null;
+    const tmsValida = tTms && tTms !== "OTRO";
+    if (tmsValida && !vigentes.has(tTms)) return; // según TMS pertenece a otra tienda
+    noDash.push({ Tienda: tmsValida ? tTms : [...vigentes].join(" / "), Rastreo: k, Origen: r && m ? "Ambos" : (r ? "Reporte-recibo" : "Masterbox"),
+      codigoRolContainer: r, NUMERO_MASTERBOX: m, FORMA_ENTREGA: t.FORMA_ENTREGA || "", ESTADO_TMS: t.ESTADO_TMS || "Sin datos en TMS",
+      NOMBRE_SELLER: t.NOMBRE_SELLER || "", DISTRITO_CLIENTE: t.DISTRITO_CLIENTE || "" });
   });
   globalFaltantes = noDash;
 
@@ -820,7 +844,7 @@ function ejecutarLogicaDeNegocio(dataDashboard, dataTMS, dataRecibo, dataMasterb
   });
 
   // 5. Pendientes
-  const soloIncomplete = filtradosPrincipales.filter(i => i.Status_Despacho === "Incomplete").map(i => limpiarColumnasVistaPrevia(i));
+  const soloIncomplete = filtradosPrincipales.filter(i => i.Status_Despacho === "Incomplete" && i.Tienda !== "OTRO").map(i => limpiarColumnasVistaPrevia(i));
 
   globalResumen = resumenArray;
   globalDetalleExport = filtradosPrincipales.map(i => limpiarColumnasVistaPrevia(i));
@@ -832,6 +856,7 @@ function ejecutarLogicaDeNegocio(dataDashboard, dataTMS, dataRecibo, dataMasterb
   llenarSelect("filterResumenTienda", globalResumen.filter(r => r.Tienda !== "TOTAL GENERAL").map(r => r.Tienda), "Todas las tiendas");
   llenarSelect("filterRevisionTienda", globalRevisionUbicados.map(x => x.Tienda_Referencia), "Todas las tiendas");
   llenarSelect("filterRevisionEstado", globalRevisionUbicados.map(x => x.ESTADO_TMS), "Todos los estados");
+  llenarSelect("filterFaltTienda", globalFaltantes.flatMap(x => x.Tienda.split(" / ")), "Todas las tiendas");
   llenarSelect("filterFaltOrigen", globalFaltantes.map(x => x.Origen), "Todos los orígenes");
 
   document.getElementById("initialEmptyState").classList.add("hidden");
@@ -896,6 +921,7 @@ function verRastreos(i, status) {
   if (status !== "ALL") lista = lista.filter(x => x.Status_Despacho === status);
 
   detalleActual = lista.map(x => ({
+    Tienda: x.Tienda,
     Rastreo: x._rastreoKey,
     "Estado TMS": x.ESTADO_TMS,
     Seller: x.NOMBRE_SELLER,
@@ -925,9 +951,8 @@ function filtrarRevision() {
 }
 
 function renderizarOtro() {
-  document.getElementById("badgeOtroCount").textContent = `${globalOtroTotal} rastreo(s) sin tienda`;
-  document.getElementById("cardOtro").classList.toggle("hidden", globalOtro.length === 0);
-  document.getElementById("tableOtro").innerHTML = `
+  document.getElementById("otroTitulo").textContent = `🏷️ Sin tienda asignada (OTRO) — ${globalOtroTotal} rastreo(s)`;
+  document.getElementById("tableOtro").innerHTML = globalOtro.length ? `
     <thead><tr><th>Seller</th><th>Distrito</th><th class="num-col">Rastreos</th><th class="num-col">Ready</th><th class="num-col">Incomplete</th><th>Acción</th></tr></thead>
     <tbody>${globalOtro.map((g, i) => `
       <tr>
@@ -936,12 +961,15 @@ function renderizarOtro() {
         <td class="num-col">${g["Ready-to-dispatch"]}</td>
         <td class="num-col">${g.Incomplete}</td>
         <td><button type="button" class="btn btn-secondary" style="font-size:12px;padding:5px 10px" onclick="crearReglaDesdeOtro(${i})">➕ Crear regla</button></td>
-      </tr>`).join("")}</tbody>`;
+      </tr>`).join("")}</tbody>` : `<tbody><tr><td style="padding:28px;text-align:center;color:var(--muted);">🎉 No hay rastreos sin tienda asignada.</td></tr></tbody>`;
 }
+function abrirOtro() { document.getElementById("otroModal").classList.add("open"); }
+function cerrarOtro() { document.getElementById("otroModal").classList.remove("open"); }
 
 function crearReglaDesdeOtro(i) {
   const g = globalOtro[i];
   if (!g) return;
+  cerrarOtro();
   document.getElementById("inputSeller").value = g.Seller;
   document.getElementById("inputDistrito").value = g.Distrito;
   document.getElementById("inputTienda").value = "";
@@ -1004,16 +1032,19 @@ function renderGrafico() {
 function renderKpis() {
   const t = globalResumen.find(r => r.Tienda === "TOTAL GENERAL") || { "Ready-to-dispatch": 0, Incomplete: 0, "TOTAL GENERAL": 0, "% Listo": "0.0%" };
   const k = [["", "Rastreos en tiendas", t["TOTAL GENERAL"]], ["ok", "Ready-to-dispatch", t["Ready-to-dispatch"]], ["warn", "Incomplete", t.Incomplete], ["", "% Listo", t["% Listo"]],
-    ["bad", "Sin tienda (OTRO)", globalOtroTotal], ["bad", "En revisión", globalRevisionUbicados.length], ["bad", "No están en Dashboard", globalFaltantes.length]];
-  document.getElementById("kpis").innerHTML = k.map(([c, l, v]) => `<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`).join("");
+    ["bad", "En revisión", globalRevisionUbicados.length], ["bad", "Ubicados fuera del Dashboard", globalFaltantes.length]];
+  document.getElementById("kpis").innerHTML =
+    `<button type="button" class="kpi bad kpi-btn" onclick="abrirOtro()" title="Ver rastreos sin tienda asignada"><b>${globalOtroTotal}</b><span>Sin tienda (OTRO) ▸ ver detalle</span></button>` +
+    k.map(([c, l, v]) => `<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`).join("");
 }
 
 // ---- Ubicados que no están en el Dashboard
 let globalFaltantes = [], globalFaltantesVista = [];
 function filtrarFaltantes() {
-  globalFaltantesVista = globalFaltantes.filter(x => inSel("filterFaltOrigen", x.Origen));
+  const el = document.getElementById("filterFaltTienda");
+  globalFaltantesVista = globalFaltantes.filter(x => inSel("filterFaltOrigen", x.Origen) && (!el || !el._sel || x.Tienda.split(" / ").some(t => el._sel.has(t))));
   document.getElementById("badgeFaltantesCount").textContent = `${globalFaltantesVista.length} caso(s)`;
-  renderizarTablaGenerica("tableFaltantes", globalFaltantesVista, "✅ Todos los rastreos ubicados están en el Dashboard.");
+  renderizarTablaGenerica("tableFaltantes", globalFaltantesVista, "✅ No hay pedidos anclados en ubicaciones vigentes que falten en el Dashboard.");
 }
 function descargarCuadroFaltantes() {
   if (!globalFaltantesVista.length) { mostrarBanner("⚠️ No hay datos de ubicados fuera del Dashboard para exportar.", "error"); return; }
@@ -1132,7 +1163,8 @@ function cargarDemostracion() {
     { Rastreo: "V18443985PLZV01", codigoRolContainer: "ROL-PNE-008" },
     { Rastreo: "167417490594101", codigoRolContainer: "ROL-REV-901" },
     { Rastreo: "167345157774601", codigoRolContainer: "ROL-REV-902" },
-    { Rastreo: "167999000000001", codigoRolContainer: "ROL-X-777" }
+    { Rastreo: "167999000000001", codigoRolContainer: "ROL-VES-001" },
+    { Rastreo: "167999000000002", codigoRolContainer: "ROL-X-777" }
   ];
   ejecutarLogicaDeNegocio(demoDashboard, demoTMS, demoRecibo, [], true);
 }
